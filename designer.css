@@ -1,0 +1,81 @@
+/* =====================================================================
+   PAGES DESIGNER — s'ajoute à styles.css, produit.css et categorie.css
+   Présentation : gabarit du panneau « À propos » de la fiche produit (texte | photo).
+   ===================================================================== */
+.designer-page .designer-inner {
+  min-height: 0;
+  padding: calc(40 * var(--u)) 0 calc(90 * var(--u));
+  align-content: start;
+  gap: calc(40 * var(--u));
+}
+.designer-page .designer-inner[hidden] { display: none; }
+.designer-page .designer-col { display: flex; flex-direction: column; justify-content: space-between; gap: calc(28 * var(--u)); }
+.designer-page h1#designer-title {
+  font-size: max(26px, calc(40 * var(--u)));
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.7px;
+  color: var(--green);
+}
+.designer-page .designer-photo { position: relative; aspect-ratio: 658 / 578; margin: 0; background: #fff; }
+.designer-page .designer-photo img, .designer-panel .designer-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: grayscale(1); }
+.designer-credit {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 6px 10px;
+  font-size: 10px; line-height: 1.3; color: #fff;
+  background: rgba(31, 31, 29, .55);
+}
+.designer-credit a { text-decoration: underline; }
+.designer-source { font-size: max(11px, calc(13 * var(--u))); opacity: .7; }
+.designer-source a { text-decoration: underline; }
+/* sans portrait : le texte prend toute la largeur */
+.designer-page .designer-inner.no-photo { grid-template-columns: minmax(0, calc(900 * var(--u))); }
+
+/* ---------- Vignettes ---------- */
+.designer-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(72px, calc(110 * var(--u)));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  flex: none;
+}
+.designer-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: grayscale(1); transition: filter .5s var(--ease-out), scale .6s var(--ease-out); }
+.designer-thumb.is-empty { background: var(--green); color: var(--sand); font-size: max(18px, calc(26 * var(--u))); font-weight: 300; letter-spacing: .04em; }
+
+.designer-index-title {
+  font-size: max(34px, calc(60 * var(--u)));
+  font-weight: 300;
+  color: var(--green);
+  margin: calc(30 * var(--u)) 0 calc(50 * var(--u));
+}
+.designer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(130px, calc(190 * var(--u))), 1fr));
+  gap: calc(48 * var(--u)) calc(24 * var(--u));
+  padding-bottom: calc(110 * var(--u));
+}
+.designer-grid[hidden] { display: none; }
+.designer-grid a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--green); }
+.designer-grid .designer-thumb { margin-bottom: 8px; transition: box-shadow .35s var(--ease-out); }
+.designer-grid a:hover .designer-thumb { box-shadow: 0 0 0 4px var(--sand), 0 0 0 5px var(--green); }
+.designer-grid a:hover .designer-thumb img { filter: grayscale(0); scale: 1.05; }
+.designer-name { font-size: max(13px, calc(16 * var(--u))); font-weight: 500; line-height: 1.2; }
+.designer-dates { font-size: max(11px, calc(13 * var(--u))); color: var(--ink); opacity: .7; }
+
+@media (max-width: 760px) {
+  .designer-page .designer-inner { grid-template-columns: 1fr; padding: 16px 0 40px; gap: 24px; }
+  .designer-page .designer-photo { order: -1; }
+}
+
+/* Fiche produit : portrait rond du designer (vignette) */
+.designer-avatar > img.avatar-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: grayscale(1); }
+.designer-avatar.is-empty { display: grid; place-items: center; background: var(--green); }
+.avatar-initials { color: var(--sand); font-size: max(16px, calc(24 * var(--u))); font-weight: 300; letter-spacing: .04em; }
+#designer-title a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+.designer-panel.no-photo .designer-inner { grid-template-columns: minmax(0, calc(900 * var(--u))); }
+.designer-panel .designer-photo .designer-credit { opacity: 0; transition: opacity .6s var(--ease-out) .8s; }
+.designer-panel.is-open .designer-photo .designer-credit { opacity: 1; }

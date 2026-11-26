@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egon Eiermann SE40 — KUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=104">
+<link rel="stylesheet" href="produit.css?v=45">
+<link rel="stylesheet" href="designer.css?v=2">
+<script>
+  document.documentElement.classList.add('js');
+  try { if (sessionStorage.getItem('kus-page-transition')) document.documentElement.classList.add('pt-in'); } catch (e) {}
+</script>
+</head>
+<body class="page-product">
+
+<!-- ============ EN-TÊTE (Figma y 0–110) ============ -->
+<header class="stage site-header" style="--h:110">
+  <a class="abs logo" href="index.html" aria-label="KUS — accueil" style="--x:50;--y:24;--w:47;--h:52">
+    <img src="assets/logo.svg" alt="" width="47" height="52">
+  </a>
+  <nav class="main-nav" data-reveal="down" aria-label="Navigation principale">
+    <!-- Nav « variante éditoriale » (Figma 19:2) : rubriques à gauche, recherche à droite -->
+    <ul>
+      <li><a class="nav-pad" href="index.html">Accueil</a></li>
+      <li><a class="nav-pad" href="index.html#nouveautes">Nouveautés</a></li>
+      <li class="has-sub is-current">
+        <button type="button" class="sub-toggle" aria-expanded="false" aria-controls="nav-cats"><span class="nav-label">Catégories</span><svg class="sub-caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
+        <ul class="sub" id="nav-cats">
+          <li><a href="categorie.html?c=assises" aria-current="page">Assises</a></li>
+          <li><a href="categorie.html?c=rangements">Rangement</a></li>
+          <li><a href="categorie.html?c=luminaires">Luminaires</a></li>
+          <li><a href="categorie.html?c=objets">Objets</a></li>
+          <li><a href="categorie.html?c=textiles">Textiles</a></li>
+          <li><a href="categorie.html?c=art">Art et artisanat</a></li>
+        </ul>
+      </li>
+      <li><a href="categorie.html?c=archives">Archives</a></li>
+      <li><a href="index.html#a-propos">À propos</a></li>
+      <li><a href="#">Blog</a></li>
+    </ul>
+    <form class="nav-search" role="search" action="#">
+      <span class="nav-search-caret" aria-hidden="true">&gt;</span>
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher" autocomplete="off">
+    </form>
+  </nav>
+  <button class="abs cart-btn" type="button" data-reveal="down" data-d="40" aria-label="Panier" aria-controls="cart" aria-expanded="false" style="--x:1306;--y:40;--w:24;--h:24">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-count" aria-hidden="true"></span>
+  </button>
+  <a class="abs social" data-reveal="down" data-d="80" href="#" aria-label="Facebook" style="--x:1345;--y:40;--w:24;--h:24">
+    <img src="assets/facebook.svg" alt="" width="24" height="24">
+  </a>
+  <a class="abs social" data-reveal="down" data-d="140" href="#" aria-label="Instagram" style="--x:1378;--y:41;--w:23;--h:23">
+    <img src="assets/instagram.svg" alt="" width="23" height="23">
+  </a>
+</header>
+
+<main>
+
+<!-- ============ PRODUIT (Figma y 110–1167) ============ -->
+<section class="stage product" style="--h:1057" aria-labelledby="product-title">
+  <nav class="abs breadcrumb" data-reveal="down" aria-label="Fil d’Ariane" style="--x:50;--y:75">
+    <ol>
+      <li><a href="index.html#categories">Catégories</a></li>
+      <li><img src="assets/dot-small.svg" alt="" width="10" height="10"><a href="categorie.html?c=assises">Assises</a></li>
+      <li><img src="assets/dot-small.svg" alt="" width="10" height="10"><span aria-current="page">Egon Eiermann SE40</span></li>
+    </ol>
+  </nav>
+
+  <div class="abs product-bg bleed-both" data-reveal="wipe-up" style="--x:0;--y:120;--w:715;--h:800"></div>
+
+  <!-- Galerie = tout le rectangle blanc (jusqu'au bord gauche de l'écran).
+       Vue 1 : chaise détourée, cadrage Figma, centrée. Vues suivantes : photos plein cadre.
+       Pour ajouter une photo : une <img class="slide slide-photo" …> de plus, le compteur suit tout seul. -->
+  <div class="abs gallery crop bleed-both" data-reveal="up" data-d="250" style="--x:0;--y:120;--w:715;--h:800" aria-roledescription="carrousel" aria-label="Photos du produit">
+    <div class="slide slide-cutout is-active">
+      <img src="assets/image6.webp" alt="Chaise de bureau Egon Eiermann SE40, vue de profil" style="width:156.73%;height:103.47%;left:-30.91%;top:-3.47%">
+    </div>
+    <img class="slide slide-photo" src="assets/se40-cote.webp" alt="Egon Eiermann SE40, assise et dossier en tissu rayé, vue de côté" loading="lazy">
+    <img class="slide slide-photo" src="assets/se40-pied.webp" alt="Egon Eiermann SE40, pied central chromé sous l’assise" loading="lazy">
+    <img class="slide slide-photo" src="assets/se40-dessous.webp" alt="Egon Eiermann SE40, piètement en croix vu de dessous" loading="lazy">
+    <img class="slide slide-photo" src="assets/se40-etiquette.webp" alt="Egon Eiermann SE40, étiquette « Original-Modell » et manette de réglage" loading="lazy">
+    <button class="gallery-arrow gallery-prev" type="button" aria-label="Photo précédente">
+      <img src="assets/arrow-next.svg" alt="" width="44" height="53">
+    </button>
+    <button class="gallery-arrow gallery-next" type="button" aria-label="Photo suivante">
+      <img src="assets/arrow-next.svg" alt="" width="44" height="53">
+    </button>
+  </div>
+  <p class="abs gallery-count shift-right" data-reveal="fade" data-d="600" style="--x:630;--y:878" aria-live="polite"><span class="gallery-current">01</span>/<span class="gallery-total">03</span></p>
+
+  <div class="abs product-head shift-right" style="--x:735;--y:120;--w:665">
+    <h1 id="product-title" data-reveal="up" data-d="150">Egon Eiermann SE40</h1>
+    <button type="button" class="designer-avatar crop" data-reveal="scale" data-d="350"
+            aria-expanded="false" aria-controls="designer" title="À propos d’Egon Eiermann">
+      <img src="assets/image22.webp" alt="Afficher la présentation d’Egon Eiermann" style="width:106.26%;height:100%;left:0.25%;top:0">
+    </button>
+  </div>
+
+  <p class="abs product-desc shift-right" data-reveal="up" data-d="300" style="--x:735;--y:372;--w:666">
+    Kus vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.
+  </p>
+
+  <dl class="abs specs shift-right" data-stagger="90" style="--x:735;--y:527;--w:666;--h:240">
+    <div class="spec" data-reveal="up"><dt>Année</dt><dd>1960</dd></div>
+    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <div class="spec" data-reveal="up"><dt>Designer</dt><dd>Egon Eiermann</dd></div>
+    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <div class="spec" data-reveal="up"><dt>Matière</dt><dd>Steel, Leather &amp; Mirror</dd></div>
+    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <div class="spec" data-reveal="up"><dt>Dimension</dt><dd>50cm x 16cm x 17cm</dd></div>
+    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <div class="spec" data-reveal="up"><dt>Couleur</dt><dd><img class="swatches" src="assets/swatches.svg" alt="Blanc cassé, brun" width="286.052" height="20"></dd></div>
+    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <!-- Rempli automatiquement depuis data-stock du bouton « Acquérir » (champ CMS « Disponibles ») -->
+    <div class="spec" data-reveal="up"><dt>Disponibles</dt><dd data-stock-display></dd></div>
+  </dl>
+
+  <!-- Prix : sur sa propre ligne, au-dessus de la quantité et du bouton (maquette 32:2). Montant provisoire. -->
+  <p class="abs price shift-right" data-reveal="up" data-d="150" style="--x:735;--y:806;--h:32">CHF 1’450.–</p>
+  <button class="abs buy shift-right" type="button" data-add-to-cart data-stock="3" data-id="se40-727" data-name="Egon Eiermann SE40" data-sku="727" data-price="1450" data-image="assets/image6.webp" data-reveal="up" data-d="300" style="--x:877;--y:868;--w:523;--h:51">Acquérir</button>
+
+  <div class="abs qty shift-right" data-reveal="up" data-d="200" style="--x:735;--y:868;--w:131;--h:51" role="group" aria-label="Quantité">
+    <button type="button" class="qty-btn" data-step="-1" aria-label="Retirer un"><span class="qty-minus"></span></button>
+    <output class="qty-value" aria-live="polite">1</output>
+    <button type="button" class="qty-btn" data-step="1" aria-label="Ajouter un"><img src="assets/plus-small.svg" alt="" width="12" height="13"></button>
+  </div>
+</section>
+
+<!-- ============ À PROPOS DU DESIGNER ============ -->
+<!-- Panneau plein écran : s'ouvre en cercle depuis le portrait du designer -->
+<section class="designer-panel" id="designer" role="dialog" aria-modal="true" aria-labelledby="designer-title" hidden>
+  <button type="button" class="designer-close" aria-label="Fermer la présentation du designer">
+    <span class="designer-close-x" aria-hidden="true"></span>
+  </button>
+  <div class="designer-inner">
+    <div class="designer-col">
+      <h2 id="designer-title"><span class="line">A propos D’Egon Eiermann</span></h2>
+      <div class="designer-text">
+        <p class="lead pi" style="--i:0">Egon Eiermann (1904–1970), architecte et designer allemand, est une figure majeure du fonctionnalisme d’après-guerre.</p>
+        <p class="pi" style="--i:1">Style : une architecture légère et transparente, alliant acier, verre et béton, dans l’esprit du Bauhaus.</p>
+        <p class="pi" style="--i:2">Réalisations emblématiques : la nouvelle église du Souvenir à Berlin, le pavillon allemand de l’Exposition universelle de Bruxelles (1958), conçu avec Sep Ruf, l’ambassade d’Allemagne à Washington et la tour Langer Eugen à Bonn.</p>
+        <p class="pi" style="--i:3">Mobilier : pionnier de la production en série en Allemagne, il signe notamment le piètement de table Eiermann 1 (1953) et la chaise SE 68 (1951).</p>
+      </div>
+    </div>
+    <div class="designer-photo crop">
+      <img loading="lazy" decoding="async" src="assets/image23.webp" alt="Egon Eiermann" style="width:105.7%;height:100%;left:0.11%;top:0">
+    </div>
+  </div>
+</section>
+
+<!-- ============ POURRAIT VOUS INTÉRESSER (Figma y 2121–2912) ============ -->
+<section class="news related" aria-labelledby="related-title">
+  <div class="related-head">
+    <h2 id="related-title" data-reveal="up">Pourrait vous intéresser</h2>
+    <div class="filters" data-reveal="up" data-d="120" role="group" aria-label="Filtrer par">
+      <button type="button" class="filter" aria-pressed="false">Année</button>
+      <button type="button" class="filter" aria-pressed="false">Couleur</button>
+      <button type="button" class="filter" aria-pressed="false">Mouvement artistique</button>
+    </div>
+  </div>
+
+  <ul class="track" data-stagger="140">
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#fff;--ch:503">
+          <div class="card-img crop" style="--x:61;--y:18;--w:275;--h:431">
+            <img loading="lazy" decoding="async" src="assets/image6.webp" alt="Chaise de bureau Egon Eiermann SE40" style="width:156.73%;height:100%;left:-30.91%;top:0">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Egon Eiermann SE40</strong><span>SKU : 727</span></p>
+          <p><span>Chaise de bureau</span><span>1960</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#ead9c6;--ch:378">
+          <div class="card-img crop" style="--x:36;--y:29;--w:283;--h:325">
+            <img loading="lazy" decoding="async" src="assets/image7.webp" alt="Fauteuil Bauhaus FN22 Anton Lorenz" style="width:100%;height:116.31%;left:0;top:-16.31%">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Bauhaus FN22 Anton Lorenz</strong><span>SKU : 360</span></p>
+          <p><span>Fauteuil</span><span>1935</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#304533;--ch:569">
+          <div class="card-img" style="--x:45;--y:149;--w:287;--h:262">
+            <img loading="lazy" decoding="async" src="assets/image8.webp" alt="Horloge Japy">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Japy</strong><span>SKU : 360</span></p>
+          <p><span>Horloge</span><span>1973</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#c46640;--ch:449">
+          <div class="card-img" style="--x:4;--y:45;--w:380;--h:378">
+            <img loading="lazy" decoding="async" src="assets/image9.webp" alt="Meuble de rangement vintage">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Japy</strong><span>SKU : 360</span></p>
+          <p><span>Horloge</span><span>1973</span></p>
+        </div>
+      </a>
+    </li>
+  </ul>
+</section>
+
+</main>
+
+<!-- ============ PIED DE PAGE (coordonnées reprises de kus.design) ============ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-logo" href="index.html" aria-label="KUS — accueil"></a>
+      <p><a href="index.html#a-propos">Morges - Suisse</a></p>
+    </div>
+    <div class="footer-info">
+      <p>Vente en ligne - livraisons</p>
+      <p>Showroom expo-vente sur rendez-vous</p>
+      <p>Nous contacter au <a href="tel:+41796214794">079 621 47 94</a></p>
+      <p>Envoi et livraison : <a href="index.html#a-propos">régions et pays</a></p>
+      <p><a href="mailto:heike@kus.design">heike@kus.design</a></p>
+    </div>
+    <nav class="footer-nav" aria-label="Pied de page">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="index.html#nouveautes">Nouveautés</a></li>
+        <li><a href="categorie.html?c=archives">Archives</a></li>
+        <li><a href="index.html#a-propos">À propos</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+      <ul>
+        <li><a href="categorie.html?c=assises">Assises</a></li>
+        <li><a href="categorie.html?c=rangements">Rangement</a></li>
+        <li><a href="categorie.html?c=luminaires">Luminaires</a></li>
+        <li><a href="categorie.html?c=objets">Objets</a></li>
+        <li><a href="categorie.html?c=textiles">Textiles</a></li>
+        <li><a href="categorie.html?c=art">Art et artisanat</a></li>
+      </ul>
+    </nav>
+    <form class="footer-news kus-form" data-endpoint="">
+      <p class="footer-news-title" id="news-label">Recevez notre newsletter et les nouveautés kus</p>
+      <div class="footer-news-row">
+        <input type="email" name="email" required placeholder="Ex. email@exemple.fr" aria-labelledby="news-label" autocomplete="email">
+        <button type="submit">envoyer</button>
+      </div>
+      <p class="form-done" role="status" hidden>C’est noté !</p>
+    </form>
+  </div>
+  <div class="footer-bottom">
+    <p>© kus.design</p>
+    <ul class="footer-social">
+      <li><a href="https://www.facebook.com/kusdesign-908105879392992" aria-label="Facebook" rel="noopener" target="_blank"><span class="footer-icon" style="--icon:url(assets/facebook.svg)"></span></a></li>
+      <li><a href="https://www.instagram.com/kus.design" aria-label="Instagram" rel="noopener" target="_blank"><span class="footer-icon" style="--icon:url(assets/instagram.svg)"></span></a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="catalogue.js?v=1"></script>
+<script src="catalogue-ui.js?v=2"></script>
+<script src="designers.js?v=2"></script>
+<script src="produit.js?v=5"></script>
+<script src="main.js?v=101"></script>
+</body>
+</html>

@@ -1,0 +1,640 @@
+/* =====================================================================
+   PAGE PRODUIT (Figma 2:314) — s'ajoute à styles.css
+   Même échelle que l'accueil : 1 unité Figma = var(--u)
+   ===================================================================== */
+.site-header { z-index: 3; }
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  font-size: max(14px, calc(20 * var(--u)));
+  color: var(--ink);
+  white-space: nowrap;
+}
+.breadcrumb img { width: max(7px, calc(10 * var(--u))); height: max(7px, calc(10 * var(--u))); }
+.breadcrumb a { transition: color .2s; }
+.breadcrumb a:hover { color: var(--terracotta); }
+
+.product-bg { background: #fff; }
+
+/* ---------- Galerie ---------- */
+.gallery { z-index: 1; outline: none; }
+.gallery .slide {
+  opacity: 0;
+  translate: 6% 0;
+  transition: opacity .8s var(--ease-out), translate 1s var(--ease-out);
+}
+.gallery .slide.is-active { opacity: 1; translate: 0 0; }
+/* Vue d'ensemble : photo entière, centrée, jamais agrandie au-delà de sa taille réelle */
+.gallery .slide-full {
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  max-width: 770px;
+  max-height: 770px;
+  object-fit: contain;
+}
+.gallery .slide.is-leaving { opacity: 0; translate: -6% 0; }
+.gallery-count {
+  padding: calc(6.667 * var(--u));
+  font-size: max(12px, calc(16 * var(--u)));
+  color: var(--green);
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* ---------- En-tête produit ---------- */
+.product-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.product-head h1 {
+  font-size: max(26px, calc(40 * var(--u)));
+  font-weight: 500;
+  color: var(--green);
+  line-height: 1;
+  white-space: nowrap;
+}
+.designer-avatar {
+  position: relative;
+  flex: none;
+  width: max(52px, calc(82 * var(--u)));
+  height: max(51px, calc(81 * var(--u)));
+  border-radius: 50%;
+}
+.product-desc {
+  font-size: max(13px, calc(16 * var(--u)));
+  line-height: normal;
+  color: var(--ink);
+}
+
+/* ---------- Caractéristiques ---------- */
+.specs {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: max(13px, calc(16 * var(--u)));
+  line-height: 1;
+}
+.spec { display: flex; align-items: center; justify-content: space-between; gap: 1ch; }
+.spec dt { color: var(--green); }
+.spec dd { margin: 0; color: #000; white-space: nowrap; }
+.specs .divider { width: 100%; height: 1px; }
+.swatches { width: max(200px, calc(286.052 * var(--u))); height: max(14px, calc(20 * var(--u))); }
+
+/* ---------- Achat ---------- */
+.buy {
+  background: var(--green);
+  color: var(--sand);
+  border: .667px solid var(--green);
+  padding: calc(6.667 * var(--u));
+  font-family: var(--mono);
+  font-size: max(18px, calc(27.692 * var(--u)));
+  line-height: normal;
+  cursor: pointer;
+}
+.js .buy[data-reveal] {
+  transition:
+    opacity 1.1s var(--ease-out) var(--d, 0ms),
+    translate 1.3s var(--ease-out) var(--d, 0ms),
+    background-color .25s, color .25s;
+}
+.buy:hover { background: transparent; color: var(--green); }
+
+.qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: .667px solid #000;
+  padding: calc(6.667 * var(--u)) calc(16 * var(--u));
+  color: var(--green);
+}
+.qty-btn { display: grid; place-items: center; width: 20px; height: 100%; cursor: pointer; transition: opacity .2s; }
+.qty-btn:hover { opacity: .55; }
+.qty-btn img { width: 12px; height: 13px; }
+.qty-minus { display: block; width: 15px; height: 1px; background: var(--green); }
+.qty-value { font-size: max(16px, calc(20 * var(--u))); font-weight: 300; line-height: 1; }
+.qty-value.bump { animation: qty-bump .35s var(--ease-out); }
+@keyframes qty-bump { 40% { scale: 1.35; } }
+
+/* ---------- À propos du designer ---------- */
+.designer-col { display: flex; flex-direction: column; justify-content: space-between; }
+.designer-col h2 {
+  font-size: max(26px, calc(40 * var(--u)));
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.7px;
+  color: var(--green);
+}
+.designer-text { font-size: max(13px, calc(16 * var(--u))); line-height: 1.5; color: var(--ink); }
+.designer-text p + p { margin-top: 12px; }
+.designer-text .lead { color: var(--green); line-height: 1.6875; margin-bottom: calc(36 * var(--u)); }
+
+/* ---------- Pourrait vous intéresser ---------- */
+.related { padding: 0 0 calc(90 * var(--u)); }
+.related-head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(150 * var(--u));
+  padding-left: calc(43 * var(--u));
+  font-size: max(18px, calc(24 * var(--u)));
+  color: var(--ink);
+}
+.related-head h2 { white-space: nowrap; }
+.filters { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4em 1.1em; }
+.filter {
+  font-size: inherit;
+  color: var(--green);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+.filter:hover { border-color: currentColor; }
+.filter[aria-pressed="true"] { color: var(--terracotta); border-color: currentColor; }
+.related .track {
+  margin-top: calc(45 * var(--u));
+  padding-inline: calc(25 * var(--u));
+  scroll-padding-inline: calc(25 * var(--u));
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 760px) {
+  .site-header { height: auto; padding: 16px; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; }
+  .site-header .abs { position: relative; left: auto; top: auto; }
+  .site-header .logo { width: 32px; height: 36px; }
+  .site-header .social { width: 22px; height: 22px; }
+  .site-header .main-nav { position: static; transform: none; width: auto; height: auto; grid-column: 1 / -1; grid-row: 2; }
+  .site-header .main-nav ul { justify-content: flex-start; gap: 6px 12px; font-size: 12px; }
+
+  .product, .designer { height: auto; display: flex; flex-direction: column; padding: 0 16px 48px; gap: 20px; }
+  .product .abs, .designer .abs { position: relative; left: auto; top: auto; width: auto; height: auto; }
+  .product-bg { display: none; }
+  .breadcrumb { order: 0; }
+  .gallery { order: 1; aspect-ratio: 495 / 749; max-height: 70vh; background: #fff; margin: 0 -16px; }
+  .gallery .slide-cutout { width: auto; height: 100%; aspect-ratio: 495 / 749; }
+  .gallery-count { order: 2; align-self: flex-end; margin-top: -12px; }
+  .product-head { order: 3; }
+  .product-head h1 { white-space: normal; }
+  .product-desc { order: 4; }
+  .specs { order: 5; gap: 12px; }
+  .buy { order: 6; }
+  .qty { order: 7; width: 131px !important; height: 51px !important; }
+
+  .designer { gap: 28px; }
+  .designer-col { gap: 24px; }
+  .designer-photo { aspect-ratio: 658 / 578; }
+
+  .related-head { flex-direction: column; gap: 12px; padding-inline: 16px; }
+  .related-head h2 { white-space: normal; }
+  .related .track { margin-top: 24px; padding-inline: 16px; scroll-padding-inline: 16px; }
+}
+
+/* Arrivée depuis une carte : le fond blanc et la photo sont déjà en place,
+   seuls les textes et le reste apparaissent */
+.pt-in .product-bg,
+.pt-in .gallery {
+  clip-path: none !important;
+  opacity: 1 !important;
+  translate: none !important;
+  transition: none !important;
+}
+.pt-in .gallery .slide { transition: none; }
+
+/* ---------- Portrait du designer : bouton qui ouvre « À propos » ---------- */
+button.designer-avatar {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 0 0 0 rgba(48, 69, 51, 0);
+  transition: box-shadow .35s var(--ease-out), scale .35s var(--ease-out);
+}
+button.designer-avatar:hover,
+button.designer-avatar:focus-visible { box-shadow: 0 0 0 4px var(--sand), 0 0 0 5px var(--green); }
+button.designer-avatar[aria-expanded="true"] { box-shadow: 0 0 0 4px var(--sand), 0 0 0 5px var(--terracotta); }
+.js button.designer-avatar[data-reveal] {
+  transition:
+    opacity 1.1s var(--ease-out) var(--d, 0ms),
+    scale 1.3s var(--ease-out) var(--d, 0ms),
+    box-shadow .35s var(--ease-out);
+}
+.js button.designer-avatar[data-reveal].is-in:hover { scale: 1.06; transition-delay: 0ms; }
+
+
+
+/* Slider « Pourrait vous intéresser » : d'un bord à l'autre de l'écran */
+@media (min-width: 761px) {
+  .related .track {
+    padding-left: calc(var(--bleed) + 25 * var(--u));
+    padding-right: calc(var(--bleed) + 25 * var(--u));
+    scroll-padding-left: calc(var(--bleed) + 25 * var(--u));
+  }
+}
+
+/* La galerie occupe tout le rectangle blanc (bord gauche de l'écran compris).
+   Vue détourée : boîte Figma 495 x 749, centrée dans le rectangle. */
+.gallery .slide-cutout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: calc(495 * var(--u));
+  height: calc(749 * var(--u));
+  overflow: hidden;
+}
+.gallery .slide-cutout > img { position: absolute; max-width: none; }
+.gallery-next, .gallery-count { z-index: 2; }
+
+/* Photos de détail : remplissent tout le cadre de la galerie */
+.gallery .slide-photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ---------- Flèches de la galerie ----------
+   Dans la galerie, à gauche et à droite, visibles au survol de la photo.
+   Effet « négatif » (blanc + mode différence) : lisibles sur n'importe quelle photo. */
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: calc(44 * var(--u));
+  height: calc(53 * var(--u));
+  min-width: 30px;
+  min-height: 36px;
+  margin-top: calc(-26.5 * var(--u));
+  cursor: pointer;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity .35s var(--ease-out), translate .35s var(--ease-out);
+}
+.gallery-arrow img { width: 100%; height: 100%; filter: brightness(0) invert(1); }
+.gallery-next { right: calc(47 * var(--u)); translate: -8px 0; }
+.gallery-prev { left: calc(47 * var(--u)); translate: 8px 0; }
+.gallery-prev img { transform: rotate(180deg); }
+.gallery:hover .gallery-arrow,
+.gallery:focus-within .gallery-arrow,
+.gallery-arrow:focus-visible { opacity: 1; translate: 0 0; }
+.gallery-next:hover { translate: 6px 0 !important; }
+.gallery-prev:hover { translate: -6px 0 !important; }
+/* Écrans tactiles : pas de survol, flèches toujours affichées */
+@media (hover: none) { .gallery-arrow { opacity: 1; translate: 0 0; } }
+
+/* Compteur : même effet négatif pour rester lisible sur les photos */
+.gallery-count { z-index: 3; mix-blend-mode: difference; color: #fff; }
+
+/* ---------- Grand écran : photo collée à gauche, fiche collée à droite ----------
+   Le bloc texte (titre, description, caractéristiques, achat) se décale de la marge
+   ajoutée au-delà de 1450px pour rester à 49px du bord droit, comme dans Figma.
+   Le rectangle photo s'élargit d'autant pour garder 20px d'écart avec le texte. */
+@media (min-width: 761px) {
+  .abs.shift-right { left: calc(var(--x) * var(--u) + var(--bleed)); }
+  .abs.bleed-both {
+    left: calc(var(--x) * var(--u) - var(--bleed));
+    width: calc(var(--w) * var(--u) + 2 * var(--bleed));
+  }
+}
+
+/* Gouttière photo / fiche plus généreuse : 72px à 1450px (au lieu de 20),
+   et elle s'ouvre encore d'un tiers de la marge sur les écrans plus larges. */
+@media (min-width: 761px) {
+  .product .abs.bleed-both {
+    width: calc(663 * var(--u) + var(--bleed) * 5 / 3);
+  }
+  .product .abs.gallery-count.shift-right {
+    left: calc(578 * var(--u) + var(--bleed) * 2 / 3);
+  }
+}
+
+/* =====================================================================
+   PANNEAU « À PROPOS DU DESIGNER »
+   ===================================================================== */
+/* Panneau plein écran */
+.panel-open body { overflow: hidden; }
+.designer-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: var(--sand);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.designer-panel[hidden] { display: none; }
+.designer-inner {
+  min-height: 100%;
+  max-width: calc(1352 * var(--u));
+  margin: 0 auto;
+  padding: calc(110 * var(--u)) 0 calc(60 * var(--u));
+  display: grid;
+  grid-template-columns: calc(620 * var(--u)) calc(658 * var(--u));
+  justify-content: space-between;
+  align-content: center;       /* le bloc est centré dans l'écran… */
+  align-items: stretch;        /* …et la colonne texte a la hauteur de la photo */
+}
+/* Titre calé en haut de la photo, texte calé en bas */
+.designer-panel .designer-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(28 * var(--u));
+}
+
+.designer-panel .designer-photo {
+  position: relative;
+  aspect-ratio: 658 / 578;
+}
+/* ---------- Ouverture du panneau : sobre et lente ----------
+   Le fond se pose en fondu, la photo se dévoile de haut en bas en se détendant à peine,
+   le titre monte derrière un masque, puis les paragraphes apparaissent un à un. */
+.designer-panel {
+  opacity: 0;
+  transition: opacity .9s var(--ease-out);
+}
+.designer-panel.is-open { opacity: 1; }
+.designer-panel.is-closing { transition-duration: .6s; }
+
+.designer-panel .designer-photo {
+  overflow: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.5s var(--ease-io) .15s;
+}
+.designer-panel .designer-photo img { scale: 1.06; transition: scale 2.4s var(--ease-out) .15s; }
+.designer-panel.is-open .designer-photo { clip-path: inset(0 0 0 0); }
+.designer-panel.is-open .designer-photo img { scale: 1; }
+
+/* Titre : ligne qui monte derrière un masque */
+.designer-panel h2 { overflow: hidden; }
+.designer-panel h2 .line {
+  display: block;
+  translate: 0 105%;
+  transition: translate 1.4s var(--ease-out) .35s;
+}
+.designer-panel.is-open h2 .line { translate: 0 0; }
+
+/* Paragraphes : fondu et très légère montée, un à un */
+.designer-panel .pi {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 1.2s var(--ease-out), translate 1.4s var(--ease-out);
+  transition-delay: calc(.55s + var(--i) * 110ms);
+}
+.designer-panel.is-open .pi { opacity: 1; translate: 0 0; }
+
+/* À la fermeture : tout s'efface ensemble, sans délai */
+.designer-panel.is-closing .pi,
+.designer-panel.is-closing h2 .line,
+.designer-panel.is-closing .designer-photo,
+.designer-panel.is-closing .designer-photo img { transition-delay: 0s; transition-duration: .5s; }
+
+/* Bouton Fermer */
+.designer-close {
+  position: fixed;
+  top: calc(40 * var(--u));
+  right: calc(49 * var(--u) + var(--bleed));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: max(13px, calc(16 * var(--u)));
+  color: var(--green);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .5s var(--ease-out) .3s;
+}
+.designer-panel.is-open .designer-close { opacity: 1; }
+.designer-close-x { position: relative; width: 22px; height: 22px; transition: opacity .4s var(--ease-out); }
+.designer-close-x::before, .designer-close-x::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.designer-close-x::after { rotate: -45deg; }
+.designer-close:hover .designer-close-x { opacity: .55; }
+
+@media (max-width: 760px) {
+  .designer-inner { grid-template-columns: 1fr; gap: 28px; padding: 72px 16px 40px; max-width: none; }
+  .designer-close { top: 20px; right: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .designer-panel, .designer-panel .pi, .designer-panel h2 .line,
+  .designer-panel .designer-photo, .designer-panel .designer-photo img { transition: none; }
+}
+
+/* ---------- Raffinement : registre haut de gamme ---------- */
+.qty-value.bump { animation: none; }
+button.designer-avatar,
+button.designer-avatar:hover,
+button.designer-avatar:focus-visible,
+button.designer-avatar[aria-expanded="true"] { box-shadow: none; }
+button.designer-avatar img { transition: scale 1.2s var(--ease-out), filter 1.2s var(--ease-out); }
+button.designer-avatar:hover img { scale: 1.06; }
+button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-offset: 4px; }
+.js button.designer-avatar[data-reveal].is-in:hover { scale: 1; }
+
+/* ---------- Galerie : flèche qui suit le curseur ----------
+   Souris uniquement. Les boutons flèches restent pour le clavier (visibles au focus)
+   et pour le tactile. */
+.gallery.has-cursor { cursor: none; }
+.gallery.has-cursor .gallery-arrow { opacity: 0; pointer-events: none; }
+.gallery.has-cursor .gallery-arrow:focus-visible { opacity: 1; pointer-events: auto; translate: 0 0; }
+.gallery-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: max(30px, calc(44 * var(--u)));
+  height: max(36px, calc(53 * var(--u)));
+  margin: calc(max(36px, calc(53 * var(--u))) / -2) 0 0 calc(max(30px, calc(44 * var(--u))) / -2);
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity .5s var(--ease-out);
+}
+.gallery-cursor.is-visible { opacity: 1; }
+.gallery-cursor img {
+  width: 100%;
+  height: 100%;
+  filter: brightness(0) invert(1);
+  transition: scale .55s var(--ease-out);
+}
+.gallery-cursor.is-left img { scale: -1 1; }   /* bascule en miroir, sans tourner */
+
+/* ---------- Prix : même ligne que « Acquérir », à gauche, même corps de texte ---------- */
+.price {
+  display: flex;
+  align-items: center;
+  font-size: max(18px, calc(27.692 * var(--u)));
+  font-weight: 400;
+  line-height: 1;
+  color: var(--green);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .price { order: 6; height: auto !important; margin-top: 4px; }
+  .qty { order: 7; }
+  .buy { order: 8; }
+}
+
+/* Quantité : bouton inactif quand on atteint 1 ou le stock disponible */
+.qty-btn:disabled { opacity: .25; cursor: default; }
+.buy:disabled { opacity: .4; cursor: default; }
+.buy:disabled:hover { background: var(--green); color: var(--sand); }
+
+/* Caractéristiques : 6 lignes (avec « Disponibles ») -> hauteur au contenu, espacement régulier */
+@media (min-width: 761px) {
+  .specs.abs { justify-content: space-between; }   /* maquette 32:2 : 6 lignes réparties sur 240 */
+}
+
+/* La galerie porte elle-même le fond blanc : la flèche « négative » (mode différence)
+   a ainsi du blanc à inverser et devient noire sur les zones blanches */
+.gallery { background: #fff; }
+
+/* ---------- Fiche produit : contenu calé sur la largeur de l'en-tête ----------
+   Le contenu de la fiche (photo à gauche, texte à droite, de x 0 à x 1400 dans la maquette)
+   occupe exactement la largeur de l'en-tête : du bord gauche du logo (x 50) au bord droit
+   de la dernière icône (x 1401). La photo n'est plus collée au bord gauche. La section se réduit aussi si l'écran est trop bas, pour que
+   la photo entière et le prix restent visibles à l'arrivée. */
+@media (min-width: 761px) {
+  :root {
+    --u0: min(1px, calc(var(--vw) / 1450));
+    --head-w: calc(1351 * var(--u0));                       /* logo → dernière icône de l'en-tête */
+    --head-l: calc(var(--bleed) + 50 * var(--u0));          /* bord gauche du logo */
+    --head-r: calc(var(--bleed) + 49 * var(--u0));          /* marge à droite de la dernière icône */
+  }
+  .stage.product {
+    --u: min(calc(var(--head-w) / 1400), calc((100svh - 110 * var(--u0) - 28px) / 912));
+    --ux: calc(var(--head-w) / 1400);                      /* échelle horizontale : toujours la largeur de l'en-tête */
+    --bleed: 0px;                                          /* plus de débord jusqu'au bord de l'écran */
+    max-width: calc(1400 * var(--ux));
+  }
+  /* bords toujours calés sur l'en-tête, même quand la section se réduit (écran bas) :
+     la photo part du bord gauche, la colonne de texte finit au bord droit */
+  .product .abs.shift-right { left: calc(1400 * var(--ux) - (1400 - var(--x)) * var(--u)); }
+  /* bloc image : du bord gauche de l'en-tête jusqu'à 40 px de la colonne de texte (x 735) */
+  .stage.product { --gal-w: calc(1400 * var(--ux) - 665 * var(--u) - 40px); }
+  .product .abs.bleed-both { left: 0; width: var(--gal-w); }
+  .product .abs.gallery-count.shift-right { left: calc(var(--gal-w) - 85 * var(--u)); }   /* reste au coin de la photo */
+  .product .abs.breadcrumb { left: 0; }                    /* aligné sur le bord de la photo */
+  /* la description s'appuie sur le haut des caractéristiques (y 647) et grandit vers le haut :
+     sur un petit écran, son texte (taille minimale 13 px) ne peut plus les recouvrir */
+  /* maquette 32:2 : la description suit le titre (y 372) et s'arrête avant les caractéristiques (y 527) */
+
+  /* « Pourrait vous intéresser » : titre et filtres sur la largeur de l'en-tête ; les cartes
+     partent du même bord et défilent jusqu'au bord de l'écran */
+  /* le bloc est déjà centré dans 1450 px max (--bleed = sa marge) : on n'ajoute que l'écart restant */
+  .related .related-head { padding-left: calc(var(--head-l) - var(--bleed)); padding-right: calc(var(--head-r) - var(--bleed)); justify-content: space-between; gap: 2em; }
+  .related .filters { justify-content: flex-end; text-align: right; }   /* calés sur le bord droit de l'en-tête */
+  .related .track { padding-left: var(--head-l); scroll-padding-left: var(--head-l); }
+}
+
+/* Petits écrans larges (761–1000 px) : la description (13 px minimum) prend plus de lignes ;
+   elle s'appuie alors sur le haut des caractéristiques (y 527) et grandit vers le titre */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .product .abs.product-desc { top: auto; bottom: calc((1057 - 515) * var(--u)); }
+}
+
+/* Caractéristiques : chaque filet se trace de gauche à droite, en cascade, au chargement */
+.js .specs .divider {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.1s var(--ease-out);
+}
+.js .specs .spec.is-in + .divider { clip-path: inset(0 0 0 0); }
+.specs .divider:nth-of-type(1) { transition-delay: 120ms; }
+.specs .divider:nth-of-type(2) { transition-delay: 210ms; }
+.specs .divider:nth-of-type(3) { transition-delay: 300ms; }
+.specs .divider:nth-of-type(4) { transition-delay: 390ms; }
+.specs .divider:nth-of-type(5) { transition-delay: 480ms; }
+@media (prefers-reduced-motion: reduce) {
+  .js .specs .divider { clip-path: none; transition: none; }
+}
+
+/* ---------- Fil d'Ariane : on voit où l'on est, on remonte d'un clic ----------
+   Rubriques parentes en retrait (encre atténuée), page courante pleine ;
+   au survol, la rubrique s'affirme et un filet se trace de gauche à droite. */
+.breadcrumb ol { display: flex; align-items: center; gap: calc(14 * var(--u)); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.breadcrumb li { display: flex; align-items: center; gap: calc(14 * var(--u)); min-width: 0; }
+.breadcrumb li img { flex: none; width: max(5px, calc(7 * var(--u))); height: max(5px, calc(7 * var(--u))); opacity: .45; }
+.breadcrumb a {
+  position: relative;
+  color: var(--ink);
+  opacity: .55;
+  transition: opacity .3s var(--ease-out);
+}
+.breadcrumb a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+.breadcrumb a:hover, .breadcrumb a:focus-visible { opacity: 1; color: var(--ink); }
+.breadcrumb a:hover::after, .breadcrumb a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.breadcrumb a:focus-visible { outline: none; }
+.breadcrumb [aria-current="page"] { color: var(--green); overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .breadcrumb a::after { transition: none; } }
+
+/* ---------- Mobile : finitions de la fiche ----------
+   Un peu d'air sous l'en-tête ; quantité et « Acquérir » côte à côte, à la même hauteur. */
+@media (max-width: 760px) {
+  .stage.product { padding-top: 20px; }
+  .product .abs.buy {
+    margin-top: -71px;                 /* remonte à la hauteur de la quantité (51 px + 20 px d'écart) */
+    margin-left: 143px;
+    width: auto !important; height: 51px !important;
+    display: flex; align-items: center; justify-content: center;
+  }
+}
+
+/* =====================================================================
+   Fiches du catalogue (produit.js) : titres longs, descriptions complètes
+   ===================================================================== */
+/* Titre : peut tenir sur plusieurs lignes ; il reste au-dessus de la description (y 372) */
+.product-head h1 { white-space: normal; text-wrap: balance; line-height: 1.1; }
+@media (min-width: 761px) {
+  .product .abs.product-head { height: calc(232 * var(--u)); align-items: flex-start; }
+  .product-head h1 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Description : texte complet de la fiche dans son cadre (y 372 → 507) ; il défile s'il est plus long */
+  .product .abs.product-desc {
+    height: calc(135 * var(--u));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(48, 69, 51, .35) transparent;
+    padding-right: 10px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .product .abs.product-desc { top: calc(372 * var(--u)); bottom: auto; }
+}
+.product-desc { line-height: 1.4; }
+.product-desc .desc-p { display: block; }
+.product-desc .desc-p + .desc-p { margin-top: .7em; }
+.product-desc:focus-visible { outline-offset: 4px; }
+
+/* Caractéristiques : dimensions longues sur deux lignes au plus, pastilles de couleur */
+.spec dd.spec-wrap { white-space: normal; text-align: right; max-width: 75%; line-height: 1.25; }
+.color-dots { display: inline-flex; gap: 6px; vertical-align: middle; }
+.color-dot {
+  width: max(14px, calc(20 * var(--u))); height: max(14px, calc(20 * var(--u)));
+  border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Pièce vendue (archives) : ni prix ni quantité */
+.is-sold .product .price, .is-sold .product .qty { visibility: hidden; }

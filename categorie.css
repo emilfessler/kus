@@ -1,0 +1,202 @@
+/* =====================================================================
+   PAGE CATÉGORIE — s'ajoute à styles.css et produit.css
+   Composée des éléments existants : fil d'Ariane, grand titre (corps des titres
+   de catégories de l'accueil), filtres et cartes produit (« Nouvelles Entrées »).
+   Contenu calé sur la largeur de l'en-tête (bord gauche du logo → dernière icône).
+   ===================================================================== */
+.cat-page {
+  --u0: min(1px, calc(var(--vw) / 1450));
+  max-width: calc(1351 * var(--u0));
+  margin: 0 auto;
+  padding: calc(40 * var(--u0)) 0 calc(120 * var(--u0));
+  box-sizing: content-box;
+}
+.cat-page .breadcrumb { position: static; }
+.cat-page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2em;
+  margin-top: calc(44 * var(--u0));
+  font-size: max(18px, calc(24 * var(--u0)));
+  color: var(--ink);
+}
+.cat-page-head h1 {
+  font-size: max(40px, calc(60 * var(--u0)));
+  font-weight: 300;
+  line-height: 1;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+/* Grille : 4 cartes par ligne, alignées en haut (hauteurs d'image libres, comme dans le carrousel) */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: calc(70 * var(--u0)) calc(18 * var(--u0));
+  margin: calc(40 * var(--u0)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cat-grid .card { flex: none; scroll-snap-align: none; min-width: 0; }
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .cat-page { padding: 8px 16px 64px; }
+  .cat-page-head { flex-direction: column; gap: 12px; margin-top: 24px; }
+  .cat-page-head h1 { white-space: normal; }
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 12px; margin-top: 28px; }
+}
+
+/* ---------- Filtres à facettes ----------
+   Les facettes (Année, Couleur, Mouvement artistique, Designer) reprennent les boutons texte
+   de la fiche produit. Un clic ouvre la liste des valeurs juste en dessous, alignée à droite ;
+   les choix actifs apparaissent en pastilles qu'un clic retire. */
+.facets { display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: baseline; gap: .4em 1.1em; white-space: nowrap; }
+/* calé à droite par une marge automatique (et non justify-content) : un débordement part alors
+   vers la droite, où il se mesure, au lieu de passer sous le titre */
+.facets > :first-child { margin-left: auto; }
+/* toujours sur une seule ligne : le bloc prend la place laissée par le titre, et categorie.js
+   réduit la taille du texte des facettes juste assez pour qu'elles y tiennent */
+.cat-page-head .cat-filters { flex: 1 1 auto; min-width: 0; }
+.facet {
+  position: relative;
+  font-size: inherit;
+  color: var(--green);
+  cursor: pointer;
+  padding-bottom: 2px;
+}
+.facet::after {                                   /* filet qui se trace de gauche à droite */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+.facet:hover::after, .facet[aria-expanded="true"]::after { transform: scaleX(1); transform-origin: left; }
+.facet-n {                                        /* nombre de choix actifs dans la facette */
+  font-size: .5em;
+  vertical-align: super;
+  margin-left: .25em;
+  line-height: 0;                                 /* l'exposant n'agrandit pas la ligne : rien ne bouge */
+  color: var(--terracotta);
+}
+.facet-n:empty { display: none; }
+
+/* rangée de hauteur fixe entre le titre et la grille : rien ne se décale à l'ouverture */
+.facet-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2em;
+  margin-top: calc(26 * var(--u0));
+  min-height: max(38px, calc(48 * var(--u0)));
+}
+.facet-panel {
+  flex: 1 1 auto;
+  text-align: right;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -6px;
+  transition: opacity .45s var(--ease-out), translate .6s var(--ease-out), visibility 0s linear .45s;
+}
+.facet-panel.is-open { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+.facet-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .55em 1.6em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(14px, calc(18 * var(--u0)));
+}
+.facet-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  font-size: inherit;
+  color: var(--ink);
+  opacity: .62;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: opacity .25s, color .25s, border-color .25s;
+}
+.facet-opt:hover { opacity: 1; }
+.facet-opt[aria-pressed="true"] { opacity: 1; color: var(--green); border-color: currentColor; }
+.facet-opt:disabled { opacity: .22; cursor: default; }
+.facet-count { font-size: .62em; line-height: 0; vertical-align: super; align-self: flex-start; opacity: .7; }
+.facet-dot {
+  width: .72em; height: .72em;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1px rgba(57, 59, 58, .18);
+}
+
+/* choix actifs : pastilles, un clic les retire */
+.facet-active { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; }
+.facet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  padding: .45em .55em .45em .85em;
+  border: 1px solid var(--green);
+  font-size: max(12px, calc(14 * var(--u0)));
+  color: var(--green);
+  cursor: pointer;
+  transition: background-color .25s, color .25s;
+}
+.facet-chip:hover, .facet-chip:focus-visible { background: var(--green); color: var(--sand); }
+.facet-x { position: relative; width: 9px; height: 9px; }
+.facet-x::before, .facet-x::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 11px; height: 1px;
+  background: currentColor;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.facet-x::after { rotate: -45deg; }
+
+/* réagencement des cartes au filtrage (View Transitions) : glissement doux, pas de fondu de page */
+::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+.cat-grid .card[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .facet::after, .facet-panel { transition: none; }
+}
+@media (max-width: 760px) {
+  .facet-options { justify-content: flex-start; }
+  .facets > :first-child { margin-left: 0; }
+  .facet-row { flex-direction: column-reverse; align-items: flex-start; gap: 12px; margin-top: 16px; }
+  .facet-panel { text-align: left; }
+}
+
+/* ---------- Mobile : en-tête de page et filtres ----------
+   Les filtres restent sur une ligne : sur téléphone, elle défile au doigt (texte à taille normale). */
+@media (max-width: 760px) {
+  .cat-page { padding-top: 20px; }
+  .cat-page-head { align-items: stretch; }
+  .cat-page-head .cat-filters { margin: 0 -16px; }
+  .facets {
+    overflow-x: auto; overscroll-behavior-x: contain;
+    padding: 0 16px 4px; scrollbar-width: none;
+  }
+  .facets::-webkit-scrollbar { display: none; }
+  .facet-row { min-height: 0; }
+}
+@media (max-width: 760px) {
+  /* cartes sur deux colonnes étroites : les infos passent l'une sous l'autre */
+  .cat-grid .card-meta { font-size: 12px; gap: 8px; }
+  .cat-grid .card-meta p { flex-direction: column; gap: 3px; white-space: normal; }
+  .cat-grid .card-meta strong { line-height: 1.25; }
+}

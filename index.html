@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUS — Mobilier design vintage restauré</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=104">
+<script>document.documentElement.classList.add('js')</script>
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+</script>
+</head>
+<body>
+
+<!-- Intro : le logo se dessine puis rejoint sa place dans le header -->
+<div class="loader" aria-hidden="true">
+  <img class="loader-logo" src="assets/logo.svg" alt="" width="47" height="52">
+</div>
+
+<!-- ============ HERO + CHIFFRES (Figma y 0–1359) ============ -->
+<header class="stage hero" style="--h:1359">
+  <a class="abs logo" href="#" aria-label="KUS — accueil" style="--x:24;--y:24;--w:47;--h:52">
+    <img src="assets/logo.svg" alt="" width="47" height="52">
+  </a>
+
+  <nav class="main-nav" data-reveal="down" data-d="250" aria-label="Navigation principale">
+    <!-- Nav « variante éditoriale » (Figma 19:2) : rubriques à gauche, recherche à droite -->
+    <ul>
+      <li><a class="nav-pad" href="#" aria-current="page">Accueil</a></li>
+      <li><a class="nav-pad" href="#nouveautes">Nouveautés</a></li>
+      <li class="has-sub">
+        <button type="button" class="sub-toggle" aria-expanded="false" aria-controls="nav-cats"><span class="nav-label">Catégories</span><svg class="sub-caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
+        <ul class="sub" id="nav-cats">
+          <li><a href="categorie.html?c=assises">Assises</a></li>
+          <li><a href="categorie.html?c=rangements">Rangement</a></li>
+          <li><a href="categorie.html?c=luminaires">Luminaires</a></li>
+          <li><a href="categorie.html?c=objets">Objets</a></li>
+          <li><a href="categorie.html?c=textiles">Textiles</a></li>
+          <li><a href="categorie.html?c=art">Art et artisanat</a></li>
+        </ul>
+      </li>
+      <li><a href="categorie.html?c=archives">Archives</a></li>
+      <li><a href="#a-propos">À propos</a></li>
+      <li><a href="#">Blog</a></li>
+    </ul>
+    <form class="nav-search" role="search" action="#">
+      <span class="nav-search-caret" aria-hidden="true">&gt;</span>
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher" autocomplete="off">
+    </form>
+  </nav>
+
+  <button class="abs cart-btn" type="button" data-reveal="down" data-d="300" aria-label="Panier" aria-controls="cart" aria-expanded="false" style="--x:1331;--y:40;--w:24;--h:24">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-count" aria-hidden="true"></span>
+  </button>
+  <a class="abs social" data-reveal="down" data-d="350" href="#" aria-label="Facebook" style="--x:1370;--y:40;--w:24;--h:24">
+    <img src="assets/facebook.svg" alt="" width="24" height="24">
+  </a>
+  <a class="abs social" data-reveal="down" data-d="420" href="#" aria-label="Instagram" style="--x:1403;--y:41;--w:23;--h:23">
+    <img src="assets/instagram.svg" alt="" width="23" height="23">
+  </a>
+
+  <!-- Logo « KUS » en SVG intégré : chaque lettre se trace comme un trim path, puis se remplit -->
+  <h1 class="abs wordmark" data-reveal="trace" data-d="850" style="--x:24;--y:232.4;--w:1402;--h:476.2">
+    <svg viewBox="0 0 1363 463" width="1363" height="463" role="img" aria-label="KUS" data-src="assets/kus-wordmark.svg">
+      <!-- Chaque lettre garde sa forme exacte ; un tracé invisible (masque) la dévoile
+           en suivant son dessin, comme un trait continu : courbes et jonctions restent intactes. -->
+      <defs>
+        <!-- K : un seul mouvement continu. Le jambage descend ; la barre part de son milieu
+             quand il y passe ; à la jonction, les deux branches s'ouvrent en même temps.
+             Chaque zone n'est dévoilée que par son propre geste. -->
+        <clipPath id="wm-clip-k-stem"><rect x="-30" y="-30" width="52.4" height="420"/></clipPath>
+        <clipPath id="wm-clip-k-bar"><rect x="22.4" y="-30" width="117.6" height="420"/></clipPath>
+        <clipPath id="wm-clip-k-up"><rect x="140" y="-30" width="280" height="202.7"/></clipPath>
+        <clipPath id="wm-clip-k-low"><rect x="140" y="172.7" width="280" height="220"/></clipPath>
+        <mask id="wm-mask-k" maskUnits="userSpaceOnUse" x="-40" y="-40" width="1443" height="543">
+          <path class="wm-mask" id="wm-k-stem" data-l="0" clip-path="url(#wm-clip-k-stem)" d="M11.2 -14 V360"/>
+          <path class="wm-mask" id="wm-k-bar" data-l="0" clip-path="url(#wm-clip-k-bar)" d="M11 173 H150"/>
+          <path class="wm-mask" id="wm-k-up" data-l="0" clip-path="url(#wm-clip-k-up)" d="M140 174 Q156 172 166 160 L373 -14"/>
+          <path class="wm-mask" id="wm-k-low" data-l="0" clip-path="url(#wm-clip-k-low)" d="M140 172 Q156 174 166 186 L374 360"/>
+        </mask>
+        <mask id="wm-mask-u" maskUnits="userSpaceOnUse" x="-40" y="-40" width="1443" height="543">
+          <path class="wm-mask" data-l="1" d="M503.4 -14 V171.2 A172.7 172.7 0 0 0 848.8 171.2 V-14"/>
+        </mask>
+        <mask id="wm-mask-s" maskUnits="userSpaceOnUse" x="-40" y="-40" width="1443" height="543">
+          <path class="wm-mask" data-l="2" d="M1343.3 104 V91.2 A86.7 80 0 0 0 1256.6 11.2 H1073.1 A86.7 80 0 0 0 986.4 91.2 A89 82.1 0 0 0 1075.4 173.4 H1262.9 A89 82.1 0 0 1 1351.8 255.5 A89 80 0 0 1 1265.1 335.5 H1073.1 A86.7 80 0 0 1 986.4 255.5 V240"/>
+        </mask>
+      </defs>
+      <path class="wm-letter" mask="url(#wm-mask-k)" d="M338.859 345.507H374.528L173.675 183.692C166.659 178.025 166.659 167.312 173.675 161.645L373.715 0.491207H338.027L137.798 161.815H36.5772C28.7473 161.815 22.3926 155.467 22.3926 147.645V0.491207H0V345.507H22.3926V198.353C22.3926 190.531 28.7473 184.184 36.5772 184.184H133.618C136.852 184.184 139.992 185.298 142.507 187.32L338.859 345.507Z"/>
+      <path class="wm-letter" mask="url(#wm-mask-u)" d="M676.072 354.878C626.956 354.878 580.771 335.777 546.028 301.072C511.305 266.385 492.165 220.249 492.165 171.185V0.472314H514.577V171.185C514.577 260.132 587.031 332.509 676.072 332.509C765.113 332.509 837.568 260.132 837.568 171.185V0.472314H859.979V171.185C859.979 220.249 840.839 266.385 806.116 301.072C771.373 335.777 725.188 354.878 676.072 354.878Z"/>
+      <path class="wm-letter" mask="url(#wm-mask-s)" d="M1265.11 346.716H1073.13C1019.15 346.716 975.233 305.795 975.233 255.484V252.801H997.626V255.484C997.626 293.439 1031.5 324.329 1073.13 324.329H1265.11C1306.73 324.329 1340.61 293.439 1340.61 255.484C1340.61 217.529 1305.73 184.543 1262.86 184.543H1075.38C1020.15 184.543 975.233 142.677 975.233 91.2322C975.233 39.7877 1019.15 0 1073.13 0H1256.64C1310.61 0 1354.53 40.9213 1354.53 91.2322H1332.13C1332.13 53.2581 1298.26 22.3688 1256.64 22.3688H1073.13C1031.5 22.3688 997.626 53.2581 997.626 91.2322C997.626 129.206 1032.5 162.174 1075.38 162.174H1262.86C1318.08 162.174 1363 204.021 1363 255.484C1363 306.947 1319.08 346.716 1265.11 346.716Z"/>
+    </svg>
+    <!-- Mobile (Figma 34:122) : « KUS » vertical -->
+    <img class="wm-mobile" src="assets/kus-wordmark-mobile.svg" alt="KUS" width="548" height="1363">
+  </h1>
+
+  <div class="abs chair" data-reveal="chair" data-d="450" style="--x:247.5;--y:-49;--w:955;--h:955" aria-hidden="true">
+    <img src="assets/image2.webp" alt="">
+  </div>
+
+  <div class="abs tag tag-left" data-reveal="up" data-d="1100" style="--x:24;--y:729;--w:134.6;--h:25.2">
+    <img src="assets/creation.svg" alt="Création" width="134.6" height="25.2">
+  </div>
+  <div class="abs tag tag-right" data-reveal="up" data-d="1200" style="--x:1226;--y:734;--w:199.97;--h:20.02">
+    <img src="assets/restauration.svg" alt="Restauration" width="199.97" height="20.02">
+  </div>
+
+  <a class="abs scroll-down" data-reveal="up" data-d="1400" href="#chiffres" aria-label="Défiler vers la suite" style="--x:665.5;--y:812;--w:58;--h:31.5">
+    <img src="assets/chevron-down.svg" alt="" width="83" height="45">
+  </a>
+
+  <!-- Ligne de chiffres : même taille que « DEPUIS 2019 ». Chiffres provisoires, à remplacer par les vrais -->
+  <div class="stats" id="chiffres" style="--x:51;--y:1290">
+    <p class="stat-label" data-reveal="up" data-d="100">DEPUIS 2019</p>
+    <span class="stat-bar" data-reveal="fade" data-d="150" aria-hidden="true"></span>
+    <p class="stat" data-reveal="up" data-d="200"><span class="stat-num" data-count>440</span> meubles rénovés</p>
+    <span class="stat-bar" data-reveal="fade" data-d="300" aria-hidden="true"></span>
+    <p class="stat" data-reveal="up" data-d="350"><span class="stat-num" data-count>250</span> commandes</p>
+    <span class="stat-bar" data-reveal="fade" data-d="450" aria-hidden="true"></span>
+    <p class="stat" data-reveal="up" data-d="500"><span class="stat-num" data-count>300</span> réalisations</p>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ INTRO (Figma y 1359–2219) ============ -->
+<section class="stage intro" id="intro" style="--h:860" aria-label="Présentation">
+  <div class="abs intro-bg bleed-right" data-reveal="grow-bl" data-replay style="--x:729;--y:2;--w:721;--h:700"></div>
+  <div class="abs intro-img" data-reveal="up" data-d="750" data-replay style="--x:880.1;--y:58;--w:418.8;--h:588"><!-- cadre centré sur le fond terracotta ; le tabouret 3D y est centré sur son axe -->
+    <img loading="lazy" decoding="async" src="assets/image21.webp" alt="Tabouret vintage restauré">
+  </div>
+
+  <div class="abs ring" data-reveal="ring" data-d="200" data-replay style="--x:77;--y:38;--w:286;--h:286" aria-hidden="true">
+    <svg viewBox="0 0 286 286" width="286" height="286">
+      <defs>
+        <path id="ring-path" d="M143,143 m0,-135 a135,135 0 1,1 0,270 a135,135 0 1,1 0,-270"/>
+      </defs>
+      <text textLength="815" lengthAdjust="spacing">
+        <textPath href="#ring-path" startOffset="2%" textLength="815" lengthAdjust="spacing">Restauration sur mesure.Pièces vintages authentiques</textPath>
+      </text>
+    </svg>
+  </div>
+  <div class="abs ring-logo" data-reveal="mark" data-d="300" data-replay style="--x:173.5;--y:129.5;--w:93;--h:103"><!-- centré sur le centre du rond (220, 181) -->
+    <!-- Logo (assets/logo-circle.svg) intégré : formes exactes, dévoilées par des tracés de masque
+         qui suivent le dessin — la barre, puis le fût, puis les deux pieds et la tige centrale. -->
+    <svg viewBox="0 0 133 147" width="133" height="147" aria-hidden="true" overflow="visible">
+      <defs>
+        <mask id="lc-mask-a" maskUnits="userSpaceOnUse" x="-20" y="-20" width="173" height="187">
+          <path class="mk" pathLength="1" style="--t:0ms;--dur:620ms" d="M-6 4.4 H139"/>
+          <path class="mk" pathLength="1" style="--t:380ms;--dur:360ms" d="M66.5 2 V64"/>
+          <path class="mk" pathLength="1" style="--t:680ms;--dur:560ms" d="M63.5 58 L-4 146"/>
+          <path class="mk" pathLength="1" style="--t:680ms;--dur:560ms" d="M69.6 58 L137 146"/>
+        </mask>
+        <mask id="lc-mask-b" maskUnits="userSpaceOnUse" x="-20" y="-20" width="173" height="187">
+          <path class="mk" pathLength="1" style="--t:820ms;--dur:460ms" d="M66.7 72 V152"/>
+        </mask>
+      </defs>
+      <path mask="url(#lc-mask-a)" d="M0 133V147L62.3745 68.1665C64.5592 65.4125 68.6884 65.4125 70.8731 68.1665L133 146.681V132.673L70.8149 54.0848V14.3563C70.8149 11.2831 73.2545 8.78897 76.2695 8.78897H133V0H0V8.78897H56.7305C59.7455 8.78897 62.1851 11.2831 62.1851 14.3563V52.4443C62.1851 53.7137 61.7627 54.9459 60.9762 55.9332L0 133Z" fill="#304533"/>
+      <path mask="url(#lc-mask-b)" d="M70.8149 79.6872V147.007H62.6585V79.6872C62.6585 77.3934 64.4864 75.5302 66.7367 75.5302C68.987 75.5302 70.8149 77.3934 70.8149 79.6872Z" fill="#304533"/>
+    </svg>
+  </div>
+
+  <p class="abs body-text intro-text" data-reveal="lines" data-d="500" data-replay style="--x:67;--y:536;--w:541">
+    Kus vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.
+  </p>
+</section>
+
+<!-- ============ NOUVELLES ENTRÉES (Figma y 1760–2500) ============ -->
+<section class="news" id="nouveautes" aria-labelledby="news-title">
+  <div class="news-head" data-snap-focus>
+    <h2 id="news-title" data-reveal="up">Nouvelles Entrées</h2>
+    <div class="news-controls" data-reveal="up" data-d="150">
+      <a class="icon-btn plus" href="categorie.html?c=tout" aria-label="Voir toutes les nouveautés">
+        <img src="assets/plus.svg" alt="" width="33" height="33">
+      </a>
+      <div class="arrows">
+        <button class="icon-btn" type="button" data-dir="-1" aria-label="Précédent">
+          <img class="flip" src="assets/arrow-left.svg" alt="" width="29.774" height="35.271">
+        </button>
+        <button class="icon-btn" type="button" data-dir="1" aria-label="Suivant">
+          <img src="assets/arrow-right.svg" alt="" width="29.774" height="35.271">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="track" id="news-track" data-snap-focus data-stagger="140">
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#fff;--ch:503">
+          <div class="card-img crop" style="--x:61;--y:18;--w:275;--h:431">
+            <img loading="lazy" decoding="async" src="assets/image6.webp" alt="Chaise de bureau Egon Eiermann SE40" style="width:156.73%;height:100%;left:-30.91%;top:0">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Egon Eiermann SE40</strong><span>SKU : 727</span></p>
+          <p><span>Chaise de bureau</span><span>1960</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#ead9c6;--ch:378">
+          <div class="card-img crop" style="--x:36;--y:29;--w:283;--h:325">
+            <img loading="lazy" decoding="async" src="assets/image7.webp" alt="Fauteuil Bauhaus FN22 Anton Lorenz" style="width:100%;height:116.31%;left:0;top:-16.31%">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Bauhaus FN22 Anton Lorenz</strong><span>SKU : 360</span></p>
+          <p><span>Fauteuil</span><span>1935</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#304533;--ch:569">
+          <div class="card-img" style="--x:45;--y:149;--w:287;--h:262">
+            <img loading="lazy" decoding="async" src="assets/image8.webp" alt="Horloge Japy">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Japy</strong><span>SKU : 360</span></p>
+          <p><span>Horloge</span><span>1973</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#c46640;--ch:449">
+          <div class="card-img" style="--x:4;--y:45;--w:380;--h:378">
+            <img loading="lazy" decoding="async" src="assets/image9.webp" alt="Meuble de rangement vintage">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Japy</strong><span>SKU : 360</span></p>
+          <p><span>Horloge</span><span>1973</span></p>
+        </div>
+      </a>
+    </li>
+    <!-- Cartes ajoutées (hors maquette) : visuels déjà présents sur le site, textes provisoires à remplacer -->
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#fff;--ch:503">
+          <div class="card-img" style="--x:14;--y:70;--w:350;--h:350">
+            <img loading="lazy" decoding="async" src="assets/image2.webp" alt="Fauteuil scandinave en bois et tissu bleu nuit">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Fauteuil scandinave</strong><span>SKU : 000</span></p>
+          <p><span>Fauteuil</span><span>1960</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#ead9c6;--ch:378">
+          <div class="card-img" style="--x:82;--y:24;--w:214;--h:300">
+            <img loading="lazy" decoding="async" src="assets/image21.webp" alt="Tabouret vintage restauré">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Tabouret d’atelier</strong><span>SKU : 000</span></p>
+          <p><span>Tabouret</span><span>1950</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#304533;--ch:569">
+          <div class="card-img" style="--x:24;--y:120;--w:330;--h:330">
+            <img loading="lazy" decoding="async" src="assets/image20.webp" alt="Vase en céramique">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Vase double col</strong><span>SKU : 000</span></p>
+          <p><span>Céramique</span><span>KUS</span></p>
+        </div>
+      </a>
+    </li>
+    <li class="card" data-reveal="card">
+      <a href="produit.html">
+        <div class="card-media" style="--bg:#c46640;--ch:449">
+          <div class="card-img" style="--x:64;--y:40;--w:250;--h:350">
+            <img loading="lazy" decoding="async" src="assets/image4.webp" alt="Sculpture en céramique">
+          </div>
+        </div>
+        <div class="card-meta">
+          <p><strong>Sculpture</strong><span>SKU : 000</span></p>
+          <p><span>Céramique</span><span>KUS</span></p>
+        </div>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<!-- ============ CATÉGORIES (Figma y 2500–3550) ============ -->
+<section class="stage cats" id="categories" style="--h:1050" aria-label="Catégories">
+  <div class="abs cats-circle" data-reveal="scale" data-d="100" style="--x:505;--y:240;--w:440;--h:440" aria-hidden="true">
+    <img src="assets/ellipse.svg" alt="" width="440" height="440">
+  </div>
+
+  <ul class="cat-list" data-stagger="110">
+    <li><a data-cat="textiles" data-snap-focus data-reveal="up" class="abs cat" href="categorie.html?c=textiles" style="--x:56;--y:304">Textiles</a></li>
+    <li><a data-cat="objets" data-snap-focus data-reveal="up" class="abs cat" href="categorie.html?c=objets" style="--x:1180;--y:304">Objets</a></li>
+    <li><a data-cat="rangements" data-snap-focus data-reveal="up" class="abs cat" href="categorie.html?c=rangements" style="--x:56;--y:452">Rangements</a></li>
+    <li><a data-cat="art" data-snap-focus data-reveal="up" class="abs cat cat-strong" href="categorie.html?c=art" style="--x:856;--y:452">Art &amp; Artisanat</a></li>
+    <li><a data-cat="assises" data-snap-focus data-reveal="up" class="abs cat" href="categorie.html?c=assises" style="--x:56;--y:600">Assises</a></li>
+    <li><a data-cat="luminaires" data-snap-focus data-reveal="up" class="abs cat" href="categorie.html?c=luminaires" style="--x:1036;--y:600">Luminaires</a></li>
+  </ul>
+
+  <!-- Au survol d'un titre, l'objet de sa catégorie apparaît au centre : en 3D (Art & Artisanat, Assises, Rangements,
+       Objets, Textiles : cats3d.js, dans le bloc « vase » ci-dessous), sinon en photo. Sans survol : rond vide. -->
+  <div class="cat-products" aria-hidden="true">
+  </div>
+  <div class="abs vase" data-reveal="vase" data-d="250" style="--x:288.67;--y:-14;--w:858.9;--h:858.9" aria-hidden="true">
+    <img loading="lazy" decoding="async" src="assets/image20.webp" alt="">
+  </div>
+
+  <p class="abs body-text cats-text" data-snap-focus data-reveal="up" style="--x:56;--y:831;--w:541">Toutes les créations autour de l’exploration</p>
+  <a class="abs big-arrow" data-snap-focus data-reveal="left" data-d="200" href="categorie.html?c=tout" aria-label="Voir tous les articles" style="--x:1335;--y:789.5;--w:61;--h:72.26">
+    <img src="assets/arrow-big.svg" alt="" width="61" height="72.26">
+  </a>
+</section>
+
+<!-- ============ À PROPOS (Figma y 3550–4750) ============ -->
+<section class="stage about" id="a-propos" style="--h:1200" aria-label="À propos">
+  <div class="collage">
+    <div class="abs bleed-left" data-reveal="wipe-up" data-d="0" style="--x:0;--y:174;--w:300;--h:400">
+      <img loading="lazy" decoding="async" class="cover" src="assets/image11.webp" alt="">
+    </div>
+    <div class="abs crop" data-reveal="wipe-up" data-d="150" style="--x:300;--y:174;--w:369;--h:401">
+      <img loading="lazy" decoding="async" src="assets/image12.webp" alt="" style="width:170.95%;height:106.57%;left:0;top:0">
+    </div>
+    <div class="abs" data-reveal="wipe-up" data-d="300" style="--x:310;--y:575;--w:359;--h:378">
+      <img loading="lazy" decoding="async" class="fill" src="assets/image13.webp" alt="">
+    </div>
+    <div class="abs about-tint bleed-left" data-reveal="fade" data-d="450" style="--x:-31;--y:174;--w:700;--h:780"></div>
+    <!-- Portrait détouré (Figma 36:200, taille de la maquette) : la silhouette est centrée sur le bloc
+         du collage (0 → 669) ; coupé au pied du collage -->
+    <div class="abs crop about-portrait" data-reveal="wipe-up" data-d="550" style="--x:18.5;--y:4;--w:729;--h:950">
+      <img loading="lazy" decoding="async" src="assets/heike-portrait.webp" alt="Heike Schildhauer, fondatrice de Kus.design" width="1024" height="1536" style="width:112.21%;height:129.16%;left:-6.1%;top:-7.72%">
+    </div>
+  </div>
+
+  <div class="abs body-text about-text" data-stagger="130" style="--x:759;--y:406;--w:541">
+    <p data-reveal="up">KUS vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.</p>
+    <p data-reveal="up">Kus.design a été créé en 2019 par l’artiste multidisciplinaire et céramiste suisse Heike Schildhauer.</p>
+    <p data-reveal="up">Passionnés par le savoir-faire artisanal, nous vous conseillons volontiers sur le choix de tissus en matière naturelle, ainsi que sur les étoffes réalisées en tissage manuel ou sur l’exécution de décors en broderie.</p>
+    <p data-reveal="up">Notre savoir-faire s’étend aussi aux techniques du rotin, au travail du bois, au sanglage des assises, à la réalisation de pièces en céramique et d’oeuvres d’art.</p>
+  </div>
+</section>
+
+
+<!-- ============ CONTACT (textes repris de kus.design) ============
+     Formulaire sans serveur pour l'instant : à l'envoi, le message de confirmation s'affiche.
+     Pour recevoir les messages, brancher data-endpoint sur un service de formulaires (Formspree, Netlify…). -->
+<section class="contact" id="contact" data-snap="free" aria-labelledby="contact-title">
+  <div class="contact-inner">
+    <h2 id="contact-title" data-reveal="up">Questions &amp; rendez-vous Showroom</h2>
+    <form class="contact-form kus-form" data-stagger="90" data-endpoint="">
+      <div class="field" data-reveal="up">
+        <label for="c-prenom">Prénom<span aria-hidden="true">*</span></label>
+        <input id="c-prenom" name="prenom" type="text" required autocomplete="given-name">
+      </div>
+      <div class="field" data-reveal="up">
+        <label for="c-nom">Nom de famille</label>
+        <input id="c-nom" name="nom" type="text" autocomplete="family-name">
+      </div>
+      <div class="field field-wide" data-reveal="up">
+        <label for="c-email">E-mail<span aria-hidden="true">*</span></label>
+        <input id="c-email" name="email" type="email" required autocomplete="email">
+      </div>
+      <div class="field field-wide" data-reveal="up">
+        <label for="c-message">Rédigez un message</label>
+        <textarea id="c-message" name="message" rows="4"></textarea>
+      </div>
+      <div class="form-actions field-wide" data-reveal="up">
+        <button class="btn-green" type="submit">Envoyer</button>
+        <p class="form-done" role="status" hidden>C’est noté !</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ PIED DE PAGE (coordonnées reprises de kus.design) ============ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-logo" href="index.html" aria-label="KUS — accueil"></a>
+      <p><a href="index.html#a-propos">Morges - Suisse</a></p>
+    </div>
+    <div class="footer-info">
+      <p>Vente en ligne - livraisons</p>
+      <p>Showroom expo-vente sur rendez-vous</p>
+      <p>Nous contacter au <a href="tel:+41796214794">079 621 47 94</a></p>
+      <p>Envoi et livraison : <a href="index.html#a-propos">régions et pays</a></p>
+      <p><a href="mailto:heike@kus.design">heike@kus.design</a></p>
+    </div>
+    <nav class="footer-nav" aria-label="Pied de page">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="index.html#nouveautes">Nouveautés</a></li>
+        <li><a href="categorie.html?c=archives">Archives</a></li>
+        <li><a href="index.html#a-propos">À propos</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+      <ul>
+        <li><a href="categorie.html?c=assises">Assises</a></li>
+        <li><a href="categorie.html?c=rangements">Rangement</a></li>
+        <li><a href="categorie.html?c=luminaires">Luminaires</a></li>
+        <li><a href="categorie.html?c=objets">Objets</a></li>
+        <li><a href="categorie.html?c=textiles">Textiles</a></li>
+        <li><a href="categorie.html?c=art">Art et artisanat</a></li>
+      </ul>
+    </nav>
+    <form class="footer-news kus-form" data-endpoint="">
+      <p class="footer-news-title" id="news-label">Recevez notre newsletter et les nouveautés kus</p>
+      <div class="footer-news-row">
+        <input type="email" name="email" required placeholder="Ex. email@exemple.fr" aria-labelledby="news-label" autocomplete="email">
+        <button type="submit">envoyer</button>
+      </div>
+      <p class="form-done" role="status" hidden>C’est noté !</p>
+    </form>
+  </div>
+  <div class="footer-bottom">
+    <p>© kus.design</p>
+    <ul class="footer-social">
+      <li><a href="https://www.facebook.com/kusdesign-908105879392992" aria-label="Facebook" rel="noopener" target="_blank"><span class="footer-icon" style="--icon:url(assets/facebook.svg)"></span></a></li>
+      <li><a href="https://www.instagram.com/kus.design" aria-label="Instagram" rel="noopener" target="_blank"><span class="footer-icon" style="--icon:url(assets/instagram.svg)"></span></a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="catalogue.js?v=1"></script>
+<script src="catalogue-ui.js?v=2"></script>
+<script src="main.js?v=101"></script>
+<script type="module" src="chair3d.js?v=45"></script>
+<script type="module" src="stool3d.js?v=7"></script>
+<script type="module" src="cats3d.js?v=29"></script>
+
+</body>
+</html>

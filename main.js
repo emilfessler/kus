@@ -1,0 +1,1384 @@
+/* Largeur de la barre de défilement (Windows : ~15 px) : l'échelle du site (--u) se cale
+   sur la largeur réellement visible, pour des marges égales à gauche et à droite. */
+(() => {
+  const root = document.documentElement;
+  const set = () => root.style.setProperty('--sbw', Math.max(0, innerWidth - root.clientWidth) + 'px');
+  set();
+  addEventListener('resize', set);
+  new ResizeObserver(set).observe(document.body || root);
+})();
+
+  // Carrousel "Nouvelles Entrées"
+  const track = document.querySelector('.track');
+  if (track) document.querySelectorAll('.arrows [data-dir]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = track.querySelector('.card');
+      const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : 300;
+      if (track.loopPrepare) track.loopPrepare(step * Number(btn.dataset.dir));   // boucle infinie
+      track.scrollBy({ left: step * Number(btn.dataset.dir), behavior: 'smooth' });
+    });
+  });
+
+  // Carrousel : glisser à la souris + curseur « point vert »
+  if (track && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const dot = document.createElement('div');
+    dot.className = 'drag-cursor';
+    dot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(dot);
+    track.classList.add('is-draggable');
+
+    // Le point suit la souris avec une légère inertie
+    let cx = 0, cy = 0, px = 0, py = 0, dotRaf = 0;
+    const moveDot = () => {
+      px += (cx - px) * 0.35; py += (cy - py) * 0.35;
+      dot.style.translate = `${px}px ${py}px`;
+      dotRaf = (Math.abs(cx - px) > 0.1 || Math.abs(cy - py) > 0.1) ? requestAnimationFrame(moveDot) : 0;
+    };
+    track.addEventListener('pointerenter', e => {
+      cx = px = e.clientX; cy = py = e.clientY;
+      dot.style.translate = `${px}px ${py}px`;
+      dot.classList.add('is-visible');
+    });
+    track.addEventListener('pointerleave', () => { if (!dragging) dot.classList.remove('is-visible'); });
+    addEventListener('pointermove', e => {
+      cx = e.clientX; cy = e.clientY;
+      if (!dotRaf) dotRaf = requestAnimationFrame(moveDot);
+    }, { passive: true });
+
+    // Glisser avec élan
+    let dragging = false, moved = false, startX = 0, startScroll = 0, lastX = 0, lastT = 0, vel = 0, glide = 0;
+    track.addEventListener('dragstart', e => e.preventDefault());
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      cancelAnimationFrame(glide);
+      dragging = true; moved = false;
+      startX = lastX = e.clientX; startScroll = track.scrollLeft; lastT = performance.now(); vel = 0;
+      dot.classList.add('is-pressed');
+      // Pas de capture ici : un simple clic doit atteindre le lien de la carte.
+      // La capture et le mode « glisser » ne démarrent qu'après un vrai déplacement.
+    });
+    track.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved) {
+        if (Math.abs(dx) <= 6) return;
+        moved = true;
+        track.setPointerCapture(e.pointerId);
+        track.classList.add('is-dragging');
+      }
+      track.scrollLeft = startScroll - dx;
+      if (track.loopWrap) startScroll += track.loopWrap();   // boucle infinie : on suit le recalage
+      const now = performance.now();
+      vel = (e.clientX - lastX) / Math.max(now - lastT, 1);   // px/ms
+      lastX = e.clientX; lastT = now;
+    });
+    const endDrag = e => {
+      if (!dragging) return;
+      dragging = false;
+      dot.classList.remove('is-pressed');
+      if (!track.matches(':hover')) dot.classList.remove('is-visible');
+      if (!moved) return;                                     // simple clic : on laisse le lien s'ouvrir
+      let v = Math.max(-45, Math.min(45, -vel * 16));        // px/frame, borné
+      const max = track.scrollWidth - track.clientWidth;
+      const step = () => {
+        v *= 0.93;
+        track.scrollLeft += v;
+        if (track.loopWrap) track.loopWrap();
+        const atEdge = !track.loopWrap && (track.scrollLeft <= 0 || track.scrollLeft >= max - 1);
+        if (Math.abs(v) > 0.5 && !atEdge) glide = requestAnimationFrame(step);
+        else { glide = 0; track.classList.remove('is-dragging'); }   // la magnétisation reprend
+      };
+      glide = requestAnimationFrame(step);
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    // Un glisser ne doit pas ouvrir la fiche produit
+    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
+
+  // Chaise : suit doucement la souris (souris uniquement, animations autorisées)
+  const chair = document.querySelector('.chair');
+  if (chair && matchMedia('(hover: hover) and (pointer: fine)').matches
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let tx = 0, ty = 0, x = 0, y = 0, running = false;
+    const tick = () => {
+      x += (tx - x) * 0.03;          // inertie : rattrape la souris très lentement
+      y += (ty - y) * 0.03;
+      chair.style.setProperty('--mx', x.toFixed(4));
+      chair.style.setProperty('--my', y.toFixed(4));
+      running = Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001;
+      if (running) requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+    addEventListener('pointermove', e => {
+      tx = (e.clientX / innerWidth) * 2 - 1;   // -1 … 1
+      ty = (e.clientY / innerHeight) * 2 - 1;
+      kick();
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+  }
+
+  // ---------- Animations d'apparition ----------
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  // Délais : data-d explicite, ou échelonnage via data-stagger sur le parent
+  document.querySelectorAll('[data-stagger]').forEach(group => {
+    const step = Number(group.dataset.stagger) || 120;
+    group.querySelectorAll('[data-reveal]').forEach((el, i) => {
+      if (!el.dataset.d) { el.dataset.d = i * step; el.dataset.auto = step; }
+    });
+  });
+  document.querySelectorAll('[data-reveal]').forEach(el => {
+    el.style.setProperty('--d', (Number(el.dataset.d) || 0) + 'ms');
+  });
+
+  // Compteur pour les chiffres
+  const countUp = el => {
+    const target = parseInt(el.textContent, 10);
+    if (!target) return;
+    const start = performance.now() + (Number(el.dataset.d) || 0), dur = 1800;
+    el.textContent = '0';
+    const step = now => {
+      const t = Math.min(Math.max((now - start) / dur, 0), 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - t, 4)));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const reveal = el => {
+    el.classList.add('is-in');
+    if (el.hasAttribute('data-count')) countUp(el);
+    el.querySelectorAll('[data-count]').forEach(n => { n.dataset.d = el.dataset.d || 0; countUp(n); });
+  };
+
+  const startReveals = () => {
+    root.classList.add('is-ready');
+    // Test manuel (getBoundingClientRect ignore clip-path, contrairement à IntersectionObserver,
+    // qui ne verrait jamais un élément entièrement masqué par son volet)
+    let pending = [...document.querySelectorAll('[data-reveal]')];
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const limit = innerHeight - 12;                         // tout ce qui est à l'écran apparaît (prix en bas de fiche compris)
+      const batch = new Map();   // échelonnage recalculé pour ce qui apparaît ensemble
+      pending = pending.filter(el => {
+        if (el.closest('.is-collapsed')) return true;         // section repliée : on attend son ouverture
+        const r = el.getBoundingClientRect();
+        // vertical ET horizontal : les cartes du slider apparaissent aussi quand on le fait glisser
+        if (r.top < limit && r.bottom > 0 && r.left < innerWidth - 40 && r.right > 40) {
+          if (el.dataset.auto) {
+            const g = el.closest('[data-stagger]');
+            const n = batch.get(g) || 0;
+            batch.set(g, n + 1);
+            el.style.setProperty('--d', n * Number(el.dataset.auto) + 'ms');
+          }
+          reveal(el); return false;
+        }
+        return true;
+      });
+      if (!pending.length) { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); }
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    document.querySelectorAll('.track').forEach(t => t.addEventListener('scroll', onScroll, { passive: true }));
+    check();
+  };
+
+  // Intro : le logo se dessine au centre, puis vole jusqu'à sa place dans le header
+  const loader = document.querySelector('.loader');
+  const runIntro = () => {
+    const logo = loader.querySelector('.loader-logo');
+    const target = document.querySelector('.hero .logo').getBoundingClientRect();
+    const from = logo.getBoundingClientRect();
+    const ease = 'cubic-bezier(.76,0,.24,1)';
+
+    const draw = logo.animate(
+      [{ clipPath: 'inset(100% 0 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }],
+      { duration: 1000, easing: ease, fill: 'forwards' }
+    );
+    draw.finished.then(() => {
+      const dx = (target.left + target.width / 2) - (from.left + from.width / 2);
+      const dy = (target.top + target.height / 2) - (from.top + from.height / 2);
+      const s = target.width / from.width;
+      const fly = logo.animate(
+        [{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }],
+        { duration: 1100, delay: 250, easing: ease, fill: 'forwards' }
+      );
+      loader.animate([{ backgroundColor: getComputedStyle(loader).backgroundColor }, { backgroundColor: 'rgba(214,207,199,0)' }],
+        { duration: 700, delay: 750, easing: 'ease', fill: 'forwards' });
+      setTimeout(startReveals, 700);            // le hero commence pendant le vol du logo
+      fly.finished.then(() => { root.classList.add('logo-landed'); loader.remove(); });
+    });
+  };
+
+  if (reduced) {
+    loader && loader.remove();
+    root.classList.add('is-ready', 'logo-landed');
+    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-in'));
+  } else if (!loader) {
+    // Pages sans intro (page produit...) : les apparitions demarrent tout de suite
+    root.classList.add('logo-landed');
+    requestAnimationFrame(startReveals);
+  } else {
+    scrollTo(0, 0);
+    const go = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(runIntro);
+    document.readyState === 'complete' ? go() : addEventListener('load', go);
+    setTimeout(() => { if (!root.classList.contains('is-ready')) { loader.remove(); root.classList.add('logo-landed'); startReveals(); } }, 6000);
+  }
+
+  // ---------- Page produit ----------
+  // Galerie : fleche suivante + compteur 01/03
+  const gallery = document.querySelector('.gallery');
+  if (gallery) {
+    const slides = [...gallery.querySelectorAll('.slide')];
+    const current = document.querySelector('.gallery-current');
+    const total = document.querySelector('.gallery-total');
+    if (total) total.textContent = String(slides.length).padStart(2, '0');
+    const nextBtn = document.querySelector('.gallery-next');
+    if (slides.length < 2 && nextBtn) nextBtn.hidden = true;
+    let index = 0;
+    const show = i => {
+      const prev = slides[index];
+      index = (i + slides.length) % slides.length;
+      prev.classList.remove('is-active');
+      prev.classList.add('is-leaving');
+      setTimeout(() => prev.classList.remove('is-leaving'), 900);
+      slides[index].classList.add('is-active');
+      if (current) current.textContent = String(index + 1).padStart(2, '0');
+    };
+    const next = gallery.querySelector('.gallery-next');
+    const prev = gallery.querySelector('.gallery-prev');
+    if (next) next.addEventListener('click', () => show(index + 1));
+    if (prev) prev.addEventListener('click', () => show(index - 1));
+    if (slides.length < 2) [next, prev].forEach(b => b && (b.hidden = true));
+    gallery.tabIndex = 0;
+    gallery.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') show(index + 1);
+      if (e.key === 'ArrowLeft') show(index - 1);
+    });
+  }
+
+  // Galerie : flèche qui suit le curseur. Moitié gauche de la photo = flèche vers la gauche
+  // (photo précédente), moitié droite = flèche vers la droite (photo suivante). Clic = défiler.
+  if (gallery && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const slidesG = gallery.querySelectorAll('.slide');
+    if (slidesG.length > 1) {
+      gallery.classList.add('has-cursor');
+      const cur = document.createElement('div');
+      cur.className = 'gallery-cursor';
+      cur.setAttribute('aria-hidden', 'true');
+      cur.innerHTML = '<img src="assets/arrow-next.svg" alt="" width="44" height="53">';
+      gallery.appendChild(cur);
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0, left = false;
+      const loop = () => {
+        x += (tx - x) * 0.22; y += (ty - y) * 0.22;
+        cur.style.translate = `${x}px ${y}px`;
+        raf = (Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2) ? requestAnimationFrame(loop) : 0;
+      };
+      const track = e => {
+        const r = gallery.getBoundingClientRect();
+        tx = e.clientX - r.left; ty = e.clientY - r.top;
+        const isLeft = tx < r.width / 2;
+        if (isLeft !== left) { left = isLeft; cur.classList.toggle('is-left', left); }
+        if (!raf) raf = requestAnimationFrame(loop);
+      };
+      gallery.addEventListener('pointerenter', e => {
+        const r = gallery.getBoundingClientRect();
+        x = tx = e.clientX - r.left; y = ty = e.clientY - r.top;
+        left = tx < r.width / 2;
+        cur.classList.toggle('is-left', left);
+        cur.style.translate = `${x}px ${y}px`;
+        cur.classList.add('is-visible');
+      });
+      gallery.addEventListener('pointermove', track);
+      gallery.addEventListener('pointerleave', () => cur.classList.remove('is-visible'));
+      gallery.addEventListener('click', e => {
+        if (e.target.closest('.gallery-arrow')) return;
+        (left ? gallery.querySelector('.gallery-prev') : gallery.querySelector('.gallery-next')).click();
+      });
+    }
+  }
+
+  // Stock (champ CMS) : affiché dans la fiche, et plafond de la quantité
+  const buyBtn = document.querySelector('[data-add-to-cart]');
+  const stock = buyBtn && buyBtn.dataset.stock !== undefined ? Math.max(0, parseInt(buyBtn.dataset.stock, 10) || 0) : Infinity;
+  document.querySelectorAll('[data-stock-display]').forEach(el => { el.textContent = stock === Infinity ? '' : stock; });
+
+  // Quantite : - / +, entre 1 et le stock disponible
+  const qty = document.querySelector('.qty');
+  if (qty) {
+    const out = qty.querySelector('.qty-value');
+    const minus = qty.querySelector('[data-step="-1"]'), plus = qty.querySelector('[data-step="1"]');
+    const sync = () => {
+      const v = parseInt(out.textContent, 10) || 1;
+      minus.disabled = v <= 1;
+      plus.disabled = v >= stock;
+    };
+    qty.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+      const v = Math.min(stock, Math.max(1, (parseInt(out.textContent, 10) || 1) + Number(b.dataset.step)));
+      out.textContent = v;
+      sync();
+    }));
+    sync();
+  }
+  // Rupture de stock : achat impossible
+  if (buyBtn && stock === 0) {
+    buyBtn.disabled = true;
+    if (qty) qty.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  }
+
+  // Filtres (visuels pour l'instant : etat actif / inactif)
+  document.querySelectorAll('.filter').forEach(f => f.addEventListener('click', () => {
+    f.setAttribute('aria-pressed', f.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  }));
+
+  // ---------- Transition carte -> page produit ----------
+  // Le fond de la carte grandit jusqu'au rectangle blanc de la fiche,
+  // l'objet glisse à la place de la galerie, puis la page produit
+  // s'ouvre déjà dans cette position et fait apparaître ses textes.
+  const PT_KEY = 'kus-page-transition';
+  const ptEase = 'cubic-bezier(.76, 0, .24, 1)';
+
+  const pageTransition = (link, card) => {
+    const media = card.querySelector('.card-media');
+    const imgBox = card.querySelector('.card-img');
+    if (!media || !imgBox) return false;
+
+    const cw = document.documentElement.clientWidth;
+    const u = Math.min(1, cw / 1450);                         // échelle de l'en-tête
+    // la section produit est calée sur la largeur de l'en-tête et se réduit si l'écran est bas (produit.css)
+    const up = Math.min(1351 * u / 1400, (innerHeight - 110 * u - 28) / 912);
+    const stageLeft = Math.max(0, (cw - 1351 * u) / 2);      // bord gauche de l'en-tête (logo)
+    // Positions de la page produit (maquette Figma, en-tête 110 + 120) : rectangle blanc aligné
+    // sur le bord gauche de l'en-tête, la photo centrée dedans
+    const top = 110 * u + 120 * up;
+    const galW = 1351 * u - 665 * up - 40;                   // bloc image jusqu'à 40 px de la colonne de texte
+    const bgTo = { left: stageLeft, top, width: galW, height: 800 * up };
+
+    const overlay = document.createElement('div');
+    overlay.className = 'pt-overlay';
+    const veil = document.createElement('div');
+    veil.className = 'pt-veil';
+    const bg = document.createElement('div');
+    bg.className = 'pt-bg';
+    const mr = media.getBoundingClientRect();
+    Object.assign(bg.style, { left: mr.left + 'px', top: mr.top + 'px', width: mr.width + 'px', height: mr.height + 'px',
+      background: getComputedStyle(media).backgroundColor });
+
+    const ir = imgBox.getBoundingClientRect();
+    const box = document.createElement('div');
+    box.className = 'pt-img';
+    Object.assign(box.style, { left: ir.left + 'px', top: ir.top + 'px', width: ir.width + 'px', height: ir.height + 'px' });
+    // La photo de la carte glisse jusqu'au cadre de la galerie produit : photo plein cadre (cover)
+    // jusqu'au rectangle blanc entier ; pièce détourée (contain) jusqu'à sa vue centrée de 770 px au plus.
+    const src = imgBox.querySelector('img');
+    const contain = getComputedStyle(src).objectFit === 'contain';
+    const cutout = imgBox.classList.contains('crop');          // pièce de référence détourée (SE40)
+    const from = src.cloneNode();
+    from.removeAttribute('class'); from.removeAttribute('loading');
+    if (!cutout) Object.assign(from.style, { width: '100%', height: '100%', left: 0, top: 0, objectFit: contain ? 'contain' : 'cover' });
+    box.append(from);
+    overlay.append(veil, bg, box);
+    document.body.appendChild(overlay);
+    media.style.visibility = 'hidden';
+
+    const rect = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease', fill: 'forwards' });
+    bg.animate([{ ...rect(mr) }, { ...rect(bgTo), backgroundColor: '#ffffff' }],
+      { duration: 1000, easing: ptEase, fill: 'forwards' });
+    const fw = Math.min(770, galW), fh = Math.min(770, 800 * up);
+    const finalBox = cutout
+      ? { left: stageLeft + (galW - 495 * up) / 2, top, width: 495 * up, height: 749 * up }   // vue détourée de la fiche
+      : contain
+        ? { left: stageLeft + (galW - fw) / 2, top: top + (800 * up - fh) / 2, width: fw, height: fh }
+        : bgTo;
+    const move = box.animate([{ ...rect(ir) }, { ...rect(finalBox) }],
+      { duration: 1100, delay: 120, easing: ptEase, fill: 'forwards' });
+    // détourée : son cadrage rejoint celui de la galerie (mêmes valeurs que la fiche)
+    if (cutout) from.animate([
+      { width: from.style.width, height: from.style.height, left: from.style.left, top: from.style.top },
+      { width: '156.73%', height: '103.47%', left: '-30.91%', top: '-3.47%' }
+    ], { duration: 1100, delay: 120, easing: ptEase, fill: 'forwards' });
+
+    move.finished.then(() => {
+      try { sessionStorage.setItem(PT_KEY, '1'); } catch (e) {}
+      location.href = link.href;
+    });
+    return true;
+  };
+
+  document.querySelectorAll('.card a[href]').forEach(link => {
+    link.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (reduced || innerWidth <= 760) return;              // mobile / animations réduites : navigation directe
+      if (document.querySelector('.pt-overlay')) { e.preventDefault(); return; }
+      if (pageTransition(link, link.closest('.card'))) e.preventDefault();
+    });
+  });
+
+  // Retour arrière (cache du navigateur) : on nettoie la transition
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    document.querySelectorAll('.pt-overlay').forEach(o => o.remove());
+    document.querySelectorAll('.card-media').forEach(m => { m.style.visibility = ''; });
+  });
+
+  // Arrivée sur la page produit après la transition
+  if (root.classList.contains('pt-in')) {
+    try { sessionStorage.removeItem(PT_KEY); } catch (e) {}
+    document.querySelectorAll('.product-bg, .gallery').forEach(el => el.classList.add('is-in'));
+  }
+
+  // ---------- Page produit : portrait du designer -> panneau « À propos » ----------
+  // Ouverture sobre (tout est en CSS) : fondu du fond, photo dévoilée de haut en bas,
+  // titre qui monte derrière un masque, paragraphes un à un. Fermeture : fondu court.
+  const avatar = document.querySelector('.designer-avatar[aria-controls]');
+  const panel = avatar && document.getElementById(avatar.getAttribute('aria-controls'));
+  if (avatar && panel) {
+    const closeBtn = panel.querySelector('.designer-close');
+    let busy = false;
+
+    const open = () => {
+      if (busy || !panel.hidden) return;
+      busy = true;
+      panel.hidden = false;
+      panel.scrollTop = 0;
+      document.documentElement.classList.add('panel-open');
+      avatar.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        panel.classList.add('is-open');
+        closeBtn && closeBtn.focus({ preventScroll: true });
+        setTimeout(() => { busy = false; }, reduced ? 0 : 900);
+      }));
+    };
+
+    const close = () => {
+      if (busy || panel.hidden) return;
+      busy = true;
+      avatar.setAttribute('aria-expanded', 'false');
+      panel.classList.add('is-closing');
+      panel.classList.remove('is-open');
+      setTimeout(() => {
+        panel.hidden = true;
+        panel.classList.remove('is-closing');
+        document.documentElement.classList.remove('panel-open');
+        busy = false;
+        avatar.focus({ preventScroll: true });
+      }, reduced ? 0 : 650);
+    };
+
+    avatar.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+
+  // ---------- Défilement doux vers les ancres (chevron, menu…) ----------
+  // Défilement lent et amorti au lieu du saut instantané ; interrompu si l'on fait défiler soi-même.
+  (() => {
+    if (reduced) return;
+    const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, stop, { passive: true }));
+
+    const scrollToY = targetY => {
+      stop();
+      const startY = scrollY;
+      const dist = targetY - startY;
+      if (Math.abs(dist) < 2) return;
+      const duration = Math.min(1700, Math.max(900, Math.abs(dist) * 0.9));
+      const t0 = performance.now();
+      const step = now => {
+        const t = Math.min((now - t0) / duration, 1);
+        scrollTo(0, startY + dist * easeInOut(t));
+        raf = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href*="#"]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, location.href);
+      const norm = p => p.replace(/index\.html$/, '');
+      if (norm(url.pathname) !== norm(location.pathname) || !url.hash || url.hash === '#') return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!target) return;
+      e.preventDefault();
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      scrollToY(target.getBoundingClientRect().top + scrollY - margin);
+      history.replaceState(null, '', url.hash);
+    });
+  })();
+
+  // ---------- Panier ----------
+  // Contenu gardé dans le navigateur (localStorage). Tiroir à droite : liste, quantités, sous-total.
+  (() => {
+    const KEY = 'kus-cart';
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+    const save = items => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+    const fmt = n => 'CHF ' + new Intl.NumberFormat('de-CH').format(n).replace(/['’]/g, '’') + '.–';
+    let items = load();
+
+    // Tiroir (créé une fois, identique sur toutes les pages)
+    const drawer = document.createElement('aside');
+    drawer.className = 'cart';
+    drawer.id = 'cart';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-labelledby', 'cart-title');
+    drawer.hidden = true;
+    drawer.innerHTML = `
+      <div class="cart-veil" data-cart-close><span class="veil-blur b1"></span><span class="veil-blur b2"></span><span class="veil-blur b3"></span></div>
+      <div class="cart-panel">
+        <div class="cart-head">
+          <h2 id="cart-title">Panier</h2>
+          <button type="button" class="cart-close" data-cart-close aria-label="Fermer le panier"><span class="designer-close-x" aria-hidden="true"></span></button>
+        </div>
+        <ul class="cart-list"></ul>
+        <p class="cart-empty">Votre panier est vide.</p>
+        <div class="cart-foot">
+          <p class="cart-total"><span>Sous-total</span><span class="cart-total-value"></span></p>
+          <button type="button" class="cart-checkout">Commander</button>
+        </div>
+      </div>`;
+    document.body.appendChild(drawer);
+    const list = drawer.querySelector('.cart-list');
+    const buttons = [...document.querySelectorAll('.cart-btn')];
+
+    // Recadre une vignette détourée sur l'objet (ignore la marge transparente de l'image)
+    const boxCache = {};
+    const trim = img => {
+      const src = img.getAttribute('src');
+      const apply = b => { if (b) img.style.objectViewBox = `inset(${b.t}% ${b.r}% ${b.b}% ${b.l}%)`; };
+      if (src in boxCache) return apply(boxCache[src]);
+      const probe = new Image();
+      probe.onload = () => {
+        try {
+          const w = probe.naturalWidth, h = probe.naturalHeight;
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d'); g.drawImage(probe, 0, 0);
+          const d = g.getImageData(0, 0, w, h).data;
+          let x0 = w, y0 = h, x1 = 0, y1 = 0;
+          for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+            if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          }
+          if (x1 <= x0 || y1 <= y0) { boxCache[src] = null; return; }
+          const pad = 0.04 * Math.max(x1 - x0, y1 - y0);
+          const pct = (v, t) => Math.max(0, (v / t) * 100).toFixed(2);
+          boxCache[src] = { l: pct(x0 - pad, w), t: pct(y0 - pad, h), r: pct(w - x1 - pad, w), b: pct(h - y1 - pad, h) };
+          document.querySelectorAll(`.cart-thumb img[src="${src}"]`).forEach(i => apply(boxCache[src]));
+        } catch (e) { boxCache[src] = null; }
+      };
+      probe.src = src;
+    };
+
+    const render = () => {
+      const count = items.reduce((s, i) => s + i.qty, 0);
+      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+      buttons.forEach(b => {
+        const c = b.querySelector('.cart-count');
+        c.textContent = count || '';
+        b.classList.toggle('has-items', count > 0);
+        b.setAttribute('aria-label', count ? `Panier, ${count} article${count > 1 ? 's' : ''}` : 'Panier');
+      });
+      drawer.classList.toggle('is-empty', !items.length);
+      drawer.querySelector('.cart-total-value').textContent = fmt(total);
+      list.innerHTML = items.map(i => `
+        <li class="cart-item" data-id="${i.id}">
+          <div class="cart-thumb"><img src="${i.image}" alt=""></div>
+          <div class="cart-info">
+            <p class="cart-name">${i.name}</p>
+            <p class="cart-sku">SKU : ${i.sku}</p>
+            <div class="cart-row">
+              <div class="cart-qty" role="group" aria-label="Quantité">
+                <button type="button" data-step="-1" aria-label="Retirer un"${i.qty <= 1 ? ' disabled' : ''}><span class="qty-minus"></span></button>
+                <output>${i.qty}</output>
+                <button type="button" data-step="1" aria-label="Ajouter un"${i.stock != null && i.qty >= i.stock ? ' disabled' : ''}><img src="assets/plus-small.svg" alt="" width="12" height="13"></button>
+              </div>
+              <p class="cart-price">${fmt(i.price * i.qty)}</p>
+            </div>
+          </div>
+          <button type="button" class="cart-remove" aria-label="Retirer ${i.name} du panier"><span class="designer-close-x" aria-hidden="true"></span></button>
+        </li>`).join('');
+      list.querySelectorAll('.cart-thumb img').forEach(trim);
+    };
+
+    let lastFocus = null;
+    const open = () => {
+      if (!drawer.hidden) return;
+      lastFocus = document.activeElement;
+      drawer.hidden = false;
+      document.documentElement.classList.add('panel-open');
+      buttons.forEach(b => b.setAttribute('aria-expanded', 'true'));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        drawer.classList.add('is-open');
+        drawer.querySelector('.cart-close').focus({ preventScroll: true });
+      }));
+    };
+    const close = () => {
+      if (drawer.hidden) return;
+      drawer.classList.remove('is-open');
+      buttons.forEach(b => b.setAttribute('aria-expanded', 'false'));
+      setTimeout(() => {
+        drawer.hidden = true;
+        if (!document.querySelector('.designer-panel:not([hidden])')) document.documentElement.classList.remove('panel-open');
+        lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+      }, reduced ? 0 : 700);
+    };
+
+    const add = (product, qty) => {
+      const found = items.find(i => i.id === product.id);
+      const max = product.stock ?? Infinity;
+      if (found) { found.stock = product.stock; found.qty = Math.min(max, found.qty + qty); }
+      else items.push({ ...product, qty: Math.min(max, qty) });
+      save(items); render(); open();
+    };
+
+    // Ajout depuis la page produit (bouton « Acquérir » + quantité choisie)
+    document.querySelectorAll('[data-add-to-cart]').forEach(btn => btn.addEventListener('click', () => {
+      const d = btn.dataset;
+      const qtyOut = document.querySelector('.qty .qty-value');
+      const qty = Math.max(1, parseInt(qtyOut && qtyOut.textContent, 10) || 1);
+      const st = d.stock !== undefined ? Math.max(0, parseInt(d.stock, 10) || 0) : Infinity;
+      if (st === 0) return;
+      add({ id: d.id, name: d.name, sku: d.sku, price: Number(d.price), image: d.image, stock: st }, qty);
+    }));
+
+    buttons.forEach(b => b.addEventListener('click', open));
+    drawer.addEventListener('click', e => {
+      if (e.target.closest('[data-cart-close]')) return close();
+      const li = e.target.closest('.cart-item');
+      if (!li) return;
+      const item = items.find(i => i.id === li.dataset.id);
+      if (e.target.closest('.cart-remove')) {
+        li.classList.add('is-leaving');
+        setTimeout(() => { items = items.filter(i => i !== item); save(items); render(); }, reduced ? 0 : 400);
+        return;
+      }
+      const step = e.target.closest('[data-step]');
+      if (step && item) {
+        const max = item.stock == null ? Infinity : item.stock;
+        item.qty = Math.min(max, Math.max(1, item.qty + Number(step.dataset.step)));
+        save(items); render();
+      }
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    // Panier modifié dans un autre onglet
+    addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
+
+    render();
+  })();
+
+  // ---------- Catégories : blob de couleur + produit au survol ----------
+  // Dans la section, un blob de couleur suit le curseur (petit). Au survol d'un titre,
+  // il rejoint le centre, grandit et prend la couleur de la catégorie ; le produit apparaît.
+  // Hors de la section : retour à l'état de la maquette (rond terracotta + vase au centre).
+  (() => {
+    const cats = document.querySelector('.cats');
+    // ≤ 760 px : version téléphone (forme 3D à droite du titre actif), voir plus bas
+    if (!cats || reduced || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(max-width: 760px)').matches) return;
+    // le rond derrière l'objet : blanc pur pour toutes les catégories
+    const WHITE = '#ffffff';
+    const COLORS = {
+      textiles: WHITE, objets: WHITE, rangements: WHITE,
+      art: WHITE, assises: WHITE, luminaires: WHITE
+    };
+    cats.classList.add('is-interactive');
+    const blob = document.createElement('div');
+    blob.className = 'cat-blob';
+    blob.setAttribute('aria-hidden', 'true');
+    cats.prepend(blob);
+    // Masque des titres sur le rond : copie des titres en couleur sable, découpée au rond
+    const list0 = cats.querySelector('.cat-list');
+    const mask = list0.cloneNode(true);
+    mask.classList.add('cat-list-mask');
+    mask.setAttribute('aria-hidden', 'true');
+    mask.querySelectorAll('[data-reveal], [data-stagger]').forEach(el => { el.removeAttribute('data-reveal'); el.removeAttribute('data-stagger'); });
+    mask.querySelectorAll('a').forEach(a => { a.removeAttribute('href'); a.removeAttribute('data-cat'); a.setAttribute('tabindex', '-1'); a.style.removeProperty('--d'); });
+    mask.removeAttribute('data-stagger');
+    cats.appendChild(mask);
+    // chaque lettre masquée suit exactement son titre (le titre survolé glisse vers le centre)
+    const origCats = [...list0.querySelectorAll('.cat')], maskCats = [...mask.querySelectorAll('.cat')];
+    let syncUntil = 0;
+    const syncMask = () => origCats.forEach((o, i) => { maskCats[i].style.translate = getComputedStyle(o).translate; });
+    const keepSync = () => { syncUntil = performance.now() + 1200; kick(); };
+    const products = [...cats.querySelectorAll('.cat-product')];
+    const links = [...cats.querySelectorAll('.cat[data-cat]')];
+    const HAS_3D = ['art', 'assises', 'luminaires', 'objets', 'rangements', 'textiles'];
+
+    let inside = false, active = null;
+    let tx = 0, ty = 0, ts = 1, x = 0, y = 0, s = 1, raf = 0, ready = false;
+    let mxT = 0, myT = 0, mx = 0, my = 0;                    // curseur normalisé (-1…1) pour la parallaxe
+    let stretch = 0, angle = 0;
+    const unit = () => cats.getBoundingClientRect().width / 1450;
+    const center = () => { const u = unit(); return [725 * u, 460 * u]; };
+
+    const loop = () => {
+      const k = active || !inside ? 0.075 : 0.11;           // plus posé quand il rejoint le centre
+      const px0 = x, py0 = y;
+      x += (tx - x) * k; y += (ty - y) * k; s += (ts - s) * 0.07;
+      mx += (mxT - mx) * 0.06; my += (myT - my) * 0.06;
+      // le blob s'étire légèrement dans le sens du mouvement, puis se reforme
+      const vx = x - px0, vy = y - py0, speed = Math.hypot(vx, vy);
+      stretch = 0;                                          // rond parfait : jamais étiré
+      if (speed > 0.05) angle = Math.atan2(vy, vx) * 180 / Math.PI;
+      const half = 220 * unit();
+      const P = pulseAt(performance.now());
+      blob.style.transform = `translate(${x - half}px, ${y - half}px) rotate(${angle}deg) scale(${s * P * (1 + stretch)}, ${s * P * (1 - stretch * 0.55)}) rotate(${-angle}deg)`;
+      mask.style.clipPath = `circle(${(half * s * P).toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)`;   // même rond, même pulsation
+      syncMask();
+      cats.style.setProperty('--px', mx.toFixed(4));
+      cats.style.setProperty('--py', my.toFixed(4));
+      raf = (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3 || Math.abs(ts - s) > 0.002 ||
+             Math.abs(mxT - mx) > 0.001 || Math.abs(myT - my) > 0.001 || stretch > 0.002 || P !== 1 || performance.now() < syncUntil) ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    // Pulsation à chaque changement de catégorie : le rond se resserre (180 ms), puis
+    // rebondit — il regrandit en dépassant à peine sa taille avant de se poser (520 ms).
+    const SHRINK = 180, GROW = 520, LOW = 0.7;
+    let pulseT = -1e9;
+    const pulseAt = now => {
+      const t = now - pulseT;
+      if (t >= SHRINK + GROW) return 1;
+      if (t < SHRINK) { const p = t / SHRINK; return 1 - (1 - LOW) * p * p; }
+      const u = (t - SHRINK) / GROW, c1 = 2.2, c3 = c1 + 1;          // retour avec léger rebond
+      return LOW + (1 - LOW) * (1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2));
+    };
+    const pulse = () => { pulseT = performance.now(); kick(); };
+    const toCenter = scale => { [tx, ty] = center(); ts = scale; kick(); };
+    // À l'arrivée sur la section, « Textiles » est déjà comme survolé (pré-survol) : son rond
+    // et son objet sont là. Un survol change de catégorie ; hors écran, tout se replie, et
+    // l'arrivée suivante repart de « Textiles ».
+    const DEFAULT = 'textiles';
+    let shown = false;
+    const rest = () => { if (shown) { setActive(DEFAULT); toCenter(1); } else { setActive(null); toCenter(0); } };
+
+    let side = 0;
+    const setActive = key => {
+      keepSync();                                             // les titres bougent : le masque suit
+      if (key && active && key !== active) pulse();           // d'une catégorie à l'autre : le rond pulse
+      active = key;
+      cats.dataset.active = key || '';
+      blob.style.setProperty('--c', COLORS[key] || COLORS.art);
+      products.forEach(p => {
+        const on = p.dataset.cat === key && !HAS_3D.includes(key);   // la photo seulement sans objet 3D
+        if (on) p.style.setProperty('--from', side);          // arrive du côté du titre survolé
+        p.classList.toggle('is-active', on);
+      });
+      // seule la catégorie survolée montre son objet (3D via cats3d.js, sinon sa photo) ; sans survol, rond vide
+      cats.classList.toggle('show-vase', !!key && HAS_3D.includes(key));
+      links.forEach(l => l.classList.toggle('is-current', l.dataset.cat === key));
+    };
+
+    // position initiale = rond de la maquette
+    const init = () => { [x, y] = center(); [tx, ty] = [x, y]; s = ts = 0; ready = true; loop(); setActive(null); };
+    init();
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === shown) return;
+      shown = e.isIntersecting;
+      rest();
+    }, { threshold: 0.35 }).observe(cats);
+    addEventListener('resize', () => toCenter(shown ? 1 : 0));
+
+    cats.addEventListener('pointerenter', () => { inside = true; });
+    cats.addEventListener('pointermove', e => {
+      const r0 = cats.getBoundingClientRect();
+      mxT = ((e.clientX - r0.left) / r0.width - 0.5) * 2;
+      myT = ((e.clientY - r0.top) / r0.height - 0.5) * 2;
+      kick();                                                 // le rond, lui, reste au centre
+    });
+    // la dernière catégorie survolée reste affichée tant que la section est à l'écran
+    cats.addEventListener('pointerleave', () => { inside = false; mxT = myT = 0; kick(); });
+
+    cats.querySelectorAll('.cat[data-cat]').forEach(link => {
+      const r0 = link.getBoundingClientRect(), rc = cats.getBoundingClientRect();
+      link.dataset.side = (r0.left + r0.width / 2) < (rc.left + rc.width / 2) ? 'left' : 'right';
+      link.addEventListener('pointerenter', () => {
+        side = link.dataset.side === 'left' ? -1 : 1;
+        setActive(link.dataset.cat); toCenter(1);
+      });
+    });
+  })();
+
+  // ---------- Logo « KUS » : longueur de chaque lettre pour le tracé (trim path) ----------
+  // Tracé du logo à vitesse régulière (comme un seul geste de stylo)
+  // K : jambage → la barre part de son milieu quand le jambage y passe → les deux branches
+  //     s'ouvrent ensemble depuis la jonction (décélération douce à leurs extrémités).
+  // U puis S : un geste continu chacun, enchaînés sans pause.
+  (() => {
+    const wm = document.querySelector('.wordmark[data-reveal="trace"]');
+    if (!wm) return;
+    const V = 640;                                            // unités du logo par seconde
+    const ms = len => (len / V) * 1000;
+    const set = (el, t, dur, ease) => {
+      if (!el) return;
+      let len = 0;
+      try { len = Math.ceil(el.getTotalLength()); } catch (e) {}
+      el.style.setProperty('--len', len);
+      el.style.setProperty('--t', Math.round(t) + 'ms');
+      el.style.setProperty('--dur', Math.round(dur) + 'ms');
+      el.style.setProperty('--ease', ease);
+    };
+    const L = id => { try { return wm.querySelector('#' + id).getTotalLength(); } catch (e) { return 0; } };
+    const LINEAR = 'linear';
+    const EASE_IN = 'cubic-bezier(.45, 0, 1, 1)';             // départ en douceur, arrivée à vitesse de croisière
+    const EASE_OUT = 'cubic-bezier(0, 0, .35, 1)';            // part à vitesse de croisière, se pose en douceur
+    const EASE_INOUT = 'cubic-bezier(.45, 0, .35, 1)';
+
+    // K
+    const stemLen = L('wm-k-stem'), barLen = L('wm-k-bar');
+    const stemT = 0, stemDur = ms(stemLen);
+    // instant exact où le jambage (départ en douceur) atteint la barre (y = 173)
+    const bezierTimeAt = (x1, y1, x2, y2, progress) => {
+      const B = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 40; i++) {                          // cherche le paramètre dont la progression vaut « progress »
+        const m = (lo + hi) / 2;
+        if (B(m, y1, y2) < progress) lo = m; else hi = m;
+      }
+      return B((lo + hi) / 2, x1, x2);                        // fraction du temps correspondante
+    };
+    const barT = stemDur * bezierTimeAt(.45, 0, 1, 1, (173 + 14) / stemLen);
+    const barDur = ms(barLen);
+    const armsT = barT + barDur;
+    set(wm.querySelector('#wm-k-stem'), stemT, stemDur, EASE_IN);
+    set(wm.querySelector('#wm-k-bar'), barT, barDur, LINEAR);
+    set(wm.querySelector('#wm-k-up'), armsT, ms(L('wm-k-up')), EASE_OUT);
+    set(wm.querySelector('#wm-k-low'), armsT, ms(L('wm-k-low')), EASE_OUT);
+    const kEnd = Math.max(stemT + stemDur, armsT + ms(L('wm-k-up')), armsT + ms(L('wm-k-low')));
+
+    // U puis S, chacun d'un seul geste, qui démarre quand le précédent se pose
+    const u = wm.querySelector('.wm-mask[data-l="1"]'), sPath = wm.querySelector('.wm-mask[data-l="2"]');
+    const uLen = u ? u.getTotalLength() : 0;
+    const uT = kEnd - 250, uDur = ms(uLen);
+    set(u, uT, uDur, EASE_INOUT);
+    set(sPath, uT + uDur - 250, ms(sPath ? sPath.getTotalLength() : 0), EASE_INOUT);
+  })();
+
+  // ---------- Logo « KUS » : une fois tracé, on retire le masque ----------
+  // Le logo affiché est alors exactement le fichier d'origine, sans aucune découpe.
+  (() => {
+    const wm = document.querySelector('.wordmark[data-reveal="trace"]');
+    if (!wm) return;
+    const masks = [...wm.querySelectorAll('.wm-mask')];
+    const finish = () => wm.classList.add('is-drawn');
+    if (reduced) return finish();
+    // durée totale du tracé, lue sur les réglages de chaque geste (--t + --dur, en ms)
+    const total = () => masks.reduce((m, p) => Math.max(m,
+      (parseFloat(p.style.getPropertyValue('--t')) || 0) + (parseFloat(p.style.getPropertyValue('--dur')) || 0)), 0);
+    const arm = () => setTimeout(finish, total() + 200 + (parseFloat(getComputedStyle(wm).getPropertyValue('--d')) || 0));
+    if (wm.classList.contains('is-in')) arm();
+    else new MutationObserver((_, obs) => { if (wm.classList.contains('is-in')) { obs.disconnect(); arm(); } })
+      .observe(wm, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+/* ---------- Nav : sous-menu « Catégories » ----------
+   Survol (souris) ou clic / clavier : la colonne s'ouvre ; Échap ou clic ailleurs la referme. */
+(() => {
+  document.querySelectorAll('.main-nav .has-sub').forEach(item => {
+    const btn = item.querySelector('.sub-toggle');
+    if (!btn) return;
+    let timer;
+    const set = (open) => {
+      clearTimeout(timer);
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    item.addEventListener('mouseenter', () => { if (fine.matches) set(true); });
+    item.addEventListener('mouseleave', () => { if (fine.matches) timer = setTimeout(() => set(false), 180); });
+    btn.addEventListener('click', e => (fine.matches && e.detail > 0) ? set(true) : set(!item.classList.contains('is-open')));
+    item.addEventListener('focusout', e => { if (!item.contains(e.relatedTarget)) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && item.classList.contains('is-open')) { set(false); btn.focus(); } });
+    document.addEventListener('pointerdown', e => { if (!item.contains(e.target)) set(false); });
+  });
+})();
+
+/* ---------- Hero : recul en profondeur au défilement ----------
+   Une seule mise en scène, liée au défilement (aucun rebond) :
+   « KUS » s'éloigne lentement (léger retrait d'échelle, parallaxe plus lente que la page),
+   tandis que la caméra 3D fait un travelling compensé : elle avance vers le meuble en
+   ouvrant l'objectif, si bien que le meuble garde sa taille mais que sa perspective se creuse. */
+(() => {
+  const wm = document.querySelector('.hero .wordmark');
+  if (!wm || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let cur = 0, raf = 0;
+  const RANGE = () => innerHeight * 0.6;            // l'effet se joue tant que le logo est à l'écran
+  const goal = () => Math.min(1, Math.max(0, scrollY / RANGE()));
+  const smooth = x => x * x * (3 - 2 * x);
+  // téléphone : « KUS » vertical, aucun recul (il glisserait sur le texte qui suit)
+  const mobileHero = matchMedia('(max-width: 760px)');
+  const tick = () => {
+    if (mobileHero.matches) { wm.style.scale = ''; wm.style.translate = ''; window.KUS_HERO_P = 0; raf = 0; return; }
+    const t = goal();
+    cur += (t - cur) * 0.2;                       // lissage très court : suit le doigt, sans flottement
+    if (Math.abs(t - cur) < 0.0003) cur = t;
+    const e = smooth(cur);
+    wm.style.scale = (1 - 0.14 * e).toFixed(4);
+    wm.style.translate = `0 ${(cur * RANGE() * 0.32).toFixed(2)}px`;   // le logo descend à 1/3 de la vitesse de la page
+    window.KUS_HERO_P = e;
+    raf = cur !== t ? requestAnimationFrame(tick) : 0;
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(tick); });
+  tick();
+})();
+
+/* ---------- Hero ↔ chiffres ↔ sections : passages aimantés, sans état intermédiaire ---------- */
+(() => {
+  /* ---------- Accueil : défilement section par section ----------
+     Comme entre le héros et les chiffres : un geste vers le bas ou vers le haut fait glisser
+     la page d'une section à la suivante, sans état intermédiaire.
+     Une section plus haute que l'écran se lit normalement ; arrivé à son bas (ou à son haut),
+     la page s'y arrête, et le geste suivant glisse vers la section voisine. */
+  const stats = document.getElementById('chiffres');
+  if (!stats || !document.querySelector('.hero') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // sur téléphone, défilement libre : les sections s'empilent et se lisent au doigt
+  const mobile = matchMedia('(max-width: 760px)');
+  const TALL = 120;       // dépassement en dessous duquel une section est traitée comme tenant dans l'écran
+  const MERGE = 150;      // deux arrêts plus proches que ça n'en font qu'un
+  const docTop = el => el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+  // arrêts : haut de page, ligne des chiffres, puis chaque section de <main>
+  // (sauf data-snap="free" : contact + pied de page se lisent d'un seul défilement libre, dans la suite d'« À propos »)
+  const sections = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const tops = [0, docTop(stats), ...[...document.querySelectorAll('main > section:not([data-snap="free"])')].map(docTop)]
+      .map(Math.round).filter(t => t <= max + 1).sort((a, b) => a - b);
+    const P = [];
+    tops.forEach(t => { if (!P.length || t - P[P.length - 1] >= MERGE) P.push(t); });
+    return P.map((top, i) => {
+      const end = i + 1 < P.length ? P[i + 1] : max + innerHeight;   // bas de la section
+      // section à « ensemble centré » : l'arrêt place ses éléments [data-snap-focus] au milieu de l'écran
+      const sec = [...document.querySelectorAll('main > section:not([data-snap="free"])')].find(el => Math.abs(Math.round(docTop(el)) - top) < 2);
+      const focus = sec ? sec.querySelectorAll('[data-snap-focus]') : [];
+      if (focus.length) {
+        let lo = Infinity, hi = -Infinity;
+        // position de mise en page (hors translation d'apparition), relative à la section
+        const off = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+        const base = off(sec);
+        focus.forEach(el => {
+          const y = off(el) - base;
+          lo = Math.min(lo, y); hi = Math.max(hi, y + el.offsetHeight);
+        });
+        const stop = Math.round(Math.min(max, Math.max(0, top + (lo + hi) / 2 - innerHeight / 2)));
+        return { top: stop, bottom: stop, at: top };
+      }
+      const bottom = Math.min(max, end - innerHeight);                  // arrêt « bas de section aligné sur l'écran »
+      // le héros (i = 0) ne se lit jamais à moitié : il passe toujours d'un bloc aux chiffres
+      return { top, bottom: i > 0 && bottom - top > TALL ? bottom : top, at: top };
+    });
+  };
+  const indexAt = (S, y) => { let i = 0; while (i + 1 < S.length && y >= S[i + 1].top - 2) i++; return i; };
+
+  const ease = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2;   // départ et arrivée très doux
+  let anim = 0, lockUntil = 0;
+  const busy = () => anim || performance.now() < lockUntil;
+  const glide = to => {
+    cancelAnimationFrame(anim);
+    const from = scrollY, dist = to - from;
+    if (Math.abs(dist) < 2) return;
+    const dur = Math.min(1250, 700 + Math.abs(dist) * .6), t0 = performance.now();
+    const step = now => {
+      const t = Math.min((now - t0) / dur, 1);
+      scrollTo(0, from + dist * ease(t));
+      if (t < 1) anim = requestAnimationFrame(step);
+      else { anim = 0; lockUntil = performance.now() + 450; }   // absorbe l'inertie du pavé tactile
+    };
+    anim = requestAnimationFrame(step);
+  };
+
+  // dir > 0 : vers le bas ; delta : distance que le geste ferait parcourir ; fresh : nouveau geste.
+  // Renvoie true si le geste est pris en charge (défilement natif bloqué).
+  const handle = (dir, delta, fresh) => {
+    if (mobile.matches) return false;
+    if (busy()) return true;
+    const S = sections(), y = scrollY, i = indexAt(S, y), s = S[i];
+    if (dir > 0) {
+      if (y < s.bottom - 2) {                                   // lecture libre dans une section haute
+        if (y + delta > s.bottom) { scrollTo(0, s.bottom); return true; }   // on s'arrête net en bas
+        return false;
+      }
+      if (i + 1 >= S.length) return false;                     // fin de page
+      if (s.bottom > s.top && !fresh) return true;              // bas d'une section haute : attendre un nouveau geste
+      glide(S[i + 1].top); return true;
+    }
+    if (y > s.top + 2 && s.bottom > s.top) {                    // remontée libre dans une section haute
+      if (y - delta < s.top) { scrollTo(0, s.top); return true; }
+      return false;
+    }
+    if (y > s.top + 2) { glide(s.top); return true; }           // entre deux arrêts : retour au haut de la section
+    if (i === 0) return false;
+    if (s.bottom > s.top && !fresh) return true;
+    glide(S[i - 1].bottom); return true;                        // section précédente, vue par son bas
+  };
+
+  let lastWheel = 0;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const now = performance.now(), fresh = now - lastWheel > 220;
+    lastWheel = now;
+    const px = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
+    if (handle(Math.sign(e.deltaY), Math.abs(e.deltaY) * px, fresh)) e.preventDefault();
+  }, { passive: false });
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+    const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+    if (!down && !up) return;
+    const delta = e.key.startsWith('Arrow') ? 40 : innerHeight * .85;
+    if (handle(down ? 1 : -1, delta, true)) e.preventDefault();
+  });
+  let ty = null;
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (ty == null) return;
+    const dy = ty - e.touches[0].clientY;
+    if (Math.abs(dy) > 12) {
+      if (handle(Math.sign(dy), Math.abs(dy), true)) { e.preventDefault(); ty = null; }
+      else ty = e.touches[0].clientY;
+    }
+  }, { passive: false });
+
+  // barre de défilement, ancre, élan tactile… : si l'on s'arrête dans un entre-deux, on rejoint l'arrêt le plus proche
+  let idle;
+  addEventListener('scroll', () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (busy() || mobile.matches) return;
+      const S = sections(), y = scrollY, i = indexAt(S, y), s = S[i];
+      if (y <= s.bottom + 2) return;                            // sur un arrêt ou dans une section haute
+      const next = i + 1 < S.length ? S[i + 1].top : null;
+      if (next == null) return;
+      glide(y - s.bottom < next - y ? s.bottom : next);
+    }, 160);
+  }, { passive: true });
+})();
+
+/* ---------- Apparitions rejouées ----------
+   Les éléments [data-replay] se rejouent à chaque passage : quand ils sortent entièrement
+   de l'écran, ils reviennent à leur état de départ (hors champ, donc invisible), puis
+   s'animent de nouveau dès qu'ils réapparaissent, en descendant comme en remontant. */
+(() => {
+  const els = document.querySelectorAll('[data-replay]');
+  if (!els.length || !('IntersectionObserver' in window)) return;
+  // remise à zéro seulement une fois entièrement hors de l'écran (jamais sous les yeux)
+  const out = new IntersectionObserver(entries => entries.forEach(e => {
+    const el = e.target;
+    if (!e.isIntersecting && el.classList.contains('is-in')) {
+      el.classList.add('is-resetting');
+      el.classList.remove('is-in');
+      el.getBoundingClientRect();                       // applique l'état de départ sans transition
+      requestAnimationFrame(() => el.classList.remove('is-resetting'));
+      el.dataset.replayed = '1';
+    }
+  }));
+  // relance dès que l'élément entre vraiment dans l'écran (même seuil que les apparitions)
+  const back = new IntersectionObserver(entries => entries.forEach(e => {
+    const el = e.target;
+    if (e.isIntersecting && el.dataset.replayed && !el.classList.contains('is-in')) el.classList.add('is-in');
+  }), { rootMargin: '0px 0px -10% 0px' });
+  els.forEach(el => { out.observe(el); back.observe(el); });
+})();
+
+/* ---------- Textes : apparitions typographiques ----------
+   [data-reveal="lines"] : le paragraphe est découpé en ses vraies lignes (recalculées si la
+   largeur change) ; chaque ligne monte depuis derrière un cache, l'une après l'autre.
+   [data-reveal="ring"] : le texte circulaire s'écrit lettre après lettre le long du cercle. */
+(() => {
+  // paragraphes ligne par ligne
+  document.querySelectorAll('[data-reveal="lines"]').forEach(p => {
+    const text = p.textContent.replace(/\s+/g, ' ').trim();
+    p.setAttribute('aria-label', text);
+    const build = () => {
+      p.textContent = '';
+      const words = text.split(' ').map((w, i) => {
+        const s = document.createElement('span');
+        s.textContent = (i ? ' ' : '') + w;
+        p.appendChild(s);
+        return s;
+      });
+      const lines = [];
+      words.forEach(s => {
+        const top = s.offsetTop;
+        const cur = lines[lines.length - 1];
+        if (!cur || Math.abs(cur.top - top) > 2) lines.push({ top, words: [s] }); else cur.words.push(s);
+      });
+      p.textContent = '';
+      lines.forEach((l, i) => {
+        const line = document.createElement('span'), inner = document.createElement('span');
+        line.className = 'line'; inner.className = 'line-in';
+        line.setAttribute('aria-hidden', 'true');
+        inner.style.setProperty('--i', i);
+        inner.textContent = l.words.map(s => s.textContent).join('').replace(/^ /, '');
+        line.appendChild(inner); p.appendChild(line);
+      });
+    };
+    const ready = document.fonts ? document.fonts.ready : Promise.resolve();
+    ready.then(build);
+    let w = p.clientWidth, t;
+    new ResizeObserver(() => {
+      if (Math.abs(p.clientWidth - w) < 1) return;
+      w = p.clientWidth; clearTimeout(t); t = setTimeout(build, 120);
+    }).observe(p);
+  });
+  // texte circulaire lettre par lettre
+  document.querySelectorAll('[data-reveal="ring"] textPath').forEach(tp => {
+    const chars = [...tp.textContent];
+    tp.textContent = '';
+    chars.forEach((c, i) => {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+      s.setAttribute('class', 'rc');
+      s.style.setProperty('--i', i);
+      s.textContent = c;
+      tp.appendChild(s);
+    });
+  });
+})();
+
+/* ---------- Nav : champ de recherche ----------
+   Pas encore de moteur de recherche : l'envoi ne recharge pas la page. */
+document.querySelectorAll('.nav-search').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
+
+/* ---------- Nav : soulignement glissant ----------
+   Un seul trait sous les rubriques : il repose sous la page en cours, glisse jusqu'à la
+   rubrique survolée (ou focalisée au clavier), puis revient en place quand on quitte la nav. */
+(() => {
+  const list = document.querySelector('.main-nav > ul');
+  if (!list) return;
+  const ink = document.createElement('span');
+  ink.className = 'nav-ink no-anim';
+  ink.setAttribute('aria-hidden', 'true');
+  list.appendChild(ink);
+  const items = [...list.children].filter(li => li.tagName === 'LI');
+  const labelOf = li => li.querySelector(':scope > a, :scope > .sub-toggle .nav-label');
+  const rectOf = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const home = items.find(li => li.querySelector(':scope > a[aria-current="page"]') || li.classList.contains('is-current'));
+  const moveTo = (li, instant) => {
+    if (!li) { ink.classList.remove('is-on'); return; }
+    const t = rectOf(labelOf(li)), base = list.getBoundingClientRect();
+    if (instant) ink.classList.add('no-anim');
+    ink.style.width = t.width + 'px';
+    ink.style.transform = `translate(${t.left - base.left}px, ${t.bottom - base.top + 3}px)`;
+    ink.classList.add('is-on');
+    if (instant) { ink.getBoundingClientRect(); ink.classList.remove('no-anim'); }
+  };
+  items.forEach(li => {
+    li.addEventListener('mouseenter', () => moveTo(li));
+    li.addEventListener('focusin', () => moveTo(li));
+  });
+  list.addEventListener('mouseleave', () => moveTo(home));
+  list.addEventListener('focusout', e => { if (!list.contains(e.relatedTarget)) moveTo(home); });
+  const place = () => moveTo(home, true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(place);
+  addEventListener('resize', place);
+})();
+
+/* ---------- Nouvelles Entrées : défilement infini ----------
+   La série de cartes est doublée avant et après (copies muettes pour les lecteurs d'écran).
+   On reste toujours dans la série du milieu : quand on arrive au bout, la vue est recalée
+   d'une série entière, sans que rien ne bouge à l'écran — le premier objet revient donc
+   dans la continuité du dernier, dans un sens comme dans l'autre. */
+(() => {
+  const track = document.getElementById('news-track');
+  if (!track) return;
+  const originals = [...track.children];
+  if (originals.length < 2) return;
+  const copy = () => originals.map(li => {
+    const c = li.cloneNode(true);
+    c.classList.add('is-clone');
+    c.classList.remove('is-in');
+    ['data-reveal', 'data-d', 'data-auto', 'style'].forEach(a => c.removeAttribute(a));
+    c.setAttribute('aria-hidden', 'true');
+    c.querySelectorAll('a, button').forEach(a => a.setAttribute('tabindex', '-1'));
+    return c;
+  });
+  track.prepend(...copy());
+  track.append(...copy());
+  const setW = () => originals[0].offsetLeft - track.children[0].offsetLeft;   // largeur d'une série
+  let W = setW();
+  const jump = dx => {                                       // recalage invisible
+    const snap = track.style.scrollSnapType;
+    track.style.scrollSnapType = 'none';
+    track.scrollTo({ left: track.scrollLeft + dx, behavior: 'instant' });   // jamais animé
+    track.style.scrollSnapType = snap;
+    return -dx;                                              // décalage à reporter (glisser)
+  };
+  track.loopWrap = () => {
+    if (!W) return 0;
+    // zone large (¼ à 1¾ de série) : les recalages des flèches ne la franchissent jamais
+    if (track.scrollLeft < W * 0.25) return -jump(W);
+    if (track.scrollLeft > W * 1.75) return -jump(-W);
+    return 0;
+  };
+  // avant un défilement animé (flèches) : on se place pour que la destination reste dans la série du milieu
+  track.loopPrepare = delta => {
+    const to = track.scrollLeft + delta;
+    if (to < W * 0.5) jump(W);
+    else if (to > W * 1.5) jump(-W);
+  };
+  const place = () => {
+    const rel = W ? track.scrollLeft - W : 0;
+    W = setW();
+    jump(W + Math.max(0, rel) - track.scrollLeft);
+  };
+  place();
+  addEventListener('resize', () => requestAnimationFrame(place));
+  if (document.fonts) document.fonts.ready.then(place);
+  track.addEventListener('scroll', () => { if (!track.classList.contains('is-dragging')) track.loopWrap(); }, { passive: true });
+})();
+
+/* ---------- Nouvelles Entrées : défilement lent continu (ticker) ----------
+   Les cartes glissent doucement vers la gauche, sans fin (boucle infinie ci-dessus).
+   Le défilement ralentit jusqu'à l'arrêt au survol, pendant un glisser ou après un clic
+   sur les flèches, puis repart en douceur. Arrêté hors écran et si l'on réduit les animations. */
+(() => {
+  const track = document.getElementById('news-track');
+  if (!track || !track.loopWrap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const SPEED = 24;                                         // px par seconde
+  let visible = false, hover = false, holdUntil = 0;
+  let v = 0, pos = track.scrollLeft, last = 0, raf = 0;
+  // scrollLeft ne bouge que par pixel entier (à 24 px/s : un saut visible toutes les 40 ms).
+  // On défile donc à l'entier, et la fraction restante est rendue par une translation
+  // sous-pixel des cartes : le mouvement devient parfaitement continu.
+  const cards = [...track.children];
+  const apply = () => {
+    const whole = Math.floor(pos);
+    track.scrollLeft = whole;
+    pos += track.loopWrap();                                // recalage invisible de la boucle
+    const frac = pos - Math.floor(pos);
+    const tr = frac > 0.001 ? `translate3d(${(-frac).toFixed(3)}px,0,0)` : '';
+    cards.forEach(c => { c.style.transform = tr; });
+  };
+  const hold = ms => { holdUntil = Math.max(holdUntil, performance.now() + ms); };
+  const tick = now => {
+    const dt = last ? Math.min(now - last, 64) / 1000 : 0;
+    last = now;
+    const busy = hover || track.classList.contains('is-dragging') || now < holdUntil;
+    v += ((busy ? 0 : SPEED) - v) * Math.min(1, dt * 2.2);     // départ et arrêt progressifs
+    if (Math.abs(track.scrollLeft - Math.floor(pos)) > 2) pos = track.scrollLeft;   // la vue a bougé autrement (flèches, glisser)
+    // pendant un défilement animé (flèches), on ne touche plus à scrollLeft : ça l'interromprait
+    if (v > 0.05 && !track.classList.contains('is-dragging') && now >= holdUntil) {
+      pos += v * dt;                                        // y compris la fin de course pendant la décélération
+      apply();
+    }
+    raf = visible && !document.hidden ? requestAnimationFrame(tick) : 0;
+    if (!raf) last = 0;
+  };
+  const start = () => { if (!raf && visible && !document.hidden) { pos = track.scrollLeft; raf = requestAnimationFrame(tick); } };
+  track.classList.add('is-ticking');
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(track);
+  document.addEventListener('visibilitychange', start);
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    track.addEventListener('pointerenter', () => { hover = true; });
+    track.addEventListener('pointerleave', () => { hover = false; hold(400); });
+  }
+  track.addEventListener('touchstart', () => hold(3500), { passive: true });
+  track.addEventListener('focusin', () => hold(4000));
+  // flèches : arrêt immédiat (sinon le défilement continu annule le glissement animé), reprise après
+  document.querySelectorAll('.arrows [data-dir]').forEach(b => b.addEventListener('click', () => { v = 0; hold(2500); }, true));
+})();
+
+/* ---------- Formulaires (contact, newsletter) ----------
+   Validation du navigateur (champs obligatoires, e-mail). Si data-endpoint est renseigné,
+   le formulaire y est envoyé (service de formulaires) ; sinon, simple confirmation à l'écran. */
+document.querySelectorAll('form.kus-form').forEach(form => {
+  const done = form.querySelector('.form-done');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const url = form.dataset.endpoint;
+    const btn = form.querySelector('[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      if (url) await fetch(url, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      form.reset();
+      if (done) done.hidden = false;
+    } catch (err) {
+      if (btn) btn.disabled = false;
+      return;
+    }
+    if (btn) btn.disabled = false;
+    setTimeout(() => { if (done) done.hidden = true; }, 6000);
+  });
+});
+
+/* ---------- Mobile : navigation repliée derrière un bouton « burger » ----------
+   Le bouton est ajouté à l'en-tête ; il ouvre la nav en plein écran (rubriques, catégories,
+   recherche). Échap, un lien ou le bouton la referment. Sans effet au-dessus de 760 px. */
+(() => {
+  const nav = document.querySelector('.main-nav');
+  const bar = nav && nav.closest('.hero, .site-header');
+  if (!nav || !bar) return;
+  if (!nav.id) nav.id = 'main-nav';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nav-burger';
+  btn.setAttribute('aria-label', 'Menu');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', nav.id);
+  btn.innerHTML = '<span aria-hidden="true"></span><span aria-hidden="true"></span>';
+  bar.appendChild(btn);
+  const root = document.documentElement;
+  const set = open => {
+    root.classList.toggle('nav-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Menu');
+    // le sous-menu Catégories est déplié d'office dans le menu mobile
+    nav.querySelectorAll('.has-sub').forEach(li => li.classList.toggle('is-open', open));
+  };
+  btn.addEventListener('click', () => set(!root.classList.contains('nav-open')));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('nav-open')) { set(false); btn.focus(); } });
+  matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) set(false); });
+})();
+
+/* ---------- Catégories sur téléphone : petite forme 3D dans un rond blanc, à droite ----------
+   Pas de survol au doigt : la catégorie la plus proche du milieu de l'écran s'active en défilant
+   (comme un survol), et un premier toucher sur un titre l'active ; un second ouvre sa page.
+   La forme vient de cats3d.js (même scène qu'en version bureau, en petit). */
+(() => {
+  const cats = document.querySelector('.cats');
+  const mq = matchMedia('(max-width: 760px)');
+  if (!cats || !mq.matches || cats.classList.contains('is-interactive')) return;
+  const HAS_3D = ['art', 'assises', 'luminaires', 'objets', 'rangements', 'textiles'];
+  const links = [...cats.querySelectorAll('.cat-list .cat[data-cat]')];
+  if (!links.length) return;
+  cats.classList.add('is-touch-cats');
+  const dot = document.createElement('div');
+  dot.className = 'cat-m-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  cats.appendChild(dot);
+  let current = null, holdUntil = 0;
+  const activate = link => {
+    if (link === current) return;
+    current = link;
+    links.forEach(l => l.classList.toggle('is-current', l === link));
+    const key = link ? link.dataset.cat : '';
+    cats.dataset.active = key;                                  // cats3d.js affiche l'objet de cette catégorie
+    if (link) {
+      const y = link.getBoundingClientRect().top - cats.getBoundingClientRect().top + link.offsetHeight / 2;
+      cats.style.setProperty('--dot-y', y.toFixed(1) + 'px');
+    }
+    cats.classList.toggle('has-dot', !!link && HAS_3D.includes(key));
+  };
+  let raf = 0;
+  const pick = () => {
+    raf = 0;
+    if (performance.now() < holdUntil) return;
+    const r = cats.getBoundingClientRect(), mid = innerHeight / 2;
+    if (r.bottom < mid * 0.6 || r.top > mid * 1.4) { activate(null); return; }
+    let best = null, bd = Infinity;
+    links.forEach(l => { const b = l.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - mid); if (d < bd) { bd = d; best = l; } });
+    activate(best);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(pick); }, { passive: true });
+  addEventListener('resize', () => { current = null; pick(); });
+  links.forEach(l => l.addEventListener('click', e => {
+    if (l !== current) { e.preventDefault(); holdUntil = performance.now() + 1200; activate(l); }
+  }));
+  pick();
+})();

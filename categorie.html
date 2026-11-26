@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catégories — KUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=104">
+<link rel="stylesheet" href="produit.css?v=45">
+<link rel="stylesheet" href="categorie.css?v=10">
+<script>
+  document.documentElement.classList.add('js');
+</script>
+</head>
+<body class="page-category">
+
+<!-- ============ EN-TÊTE (Figma y 0–110) ============ -->
+<header class="stage site-header" style="--h:110">
+  <a class="abs logo" href="index.html" aria-label="KUS — accueil" style="--x:50;--y:24;--w:47;--h:52">
+    <img src="assets/logo.svg" alt="" width="47" height="52">
+  </a>
+  <nav class="main-nav" data-reveal="down" aria-label="Navigation principale">
+    <!-- Nav « variante éditoriale » (Figma 19:2) : rubriques à gauche, recherche à droite -->
+    <ul>
+      <li><a class="nav-pad" href="index.html">Accueil</a></li>
+      <li><a class="nav-pad" href="index.html#nouveautes">Nouveautés</a></li>
+      <li class="has-sub is-current">
+        <button type="button" class="sub-toggle" aria-expanded="false" aria-controls="nav-cats"><span class="nav-label">Catégories</span><svg class="sub-caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></button>
+        <ul class="sub" id="nav-cats">
+          <li><a href="categorie.html?c=assises">Assises</a></li>
+          <li><a href="categorie.html?c=rangements">Rangement</a></li>
+          <li><a href="categorie.html?c=luminaires">Luminaires</a></li>
+          <li><a href="categorie.html?c=objets">Objets</a></li>
+          <li><a href="categorie.html?c=textiles">Textiles</a></li>
+          <li><a href="categorie.html?c=art">Art et artisanat</a></li>
+        </ul>
+      </li>
+      <li><a href="categorie.html?c=archives">Archives</a></li>
+      <li><a href="index.html#a-propos">À propos</a></li>
+      <li><a href="#">Blog</a></li>
+    </ul>
+    <form class="nav-search" role="search" action="#">
+      <span class="nav-search-caret" aria-hidden="true">&gt;</span>
+      <input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher" autocomplete="off">
+    </form>
+  </nav>
+  <button class="abs cart-btn" type="button" data-reveal="down" data-d="40" aria-label="Panier" aria-controls="cart" aria-expanded="false" style="--x:1306;--y:40;--w:24;--h:24">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cart-count" aria-hidden="true"></span>
+  </button>
+  <a class="abs social" data-reveal="down" data-d="80" href="#" aria-label="Facebook" style="--x:1345;--y:40;--w:24;--h:24">
+    <img src="assets/facebook.svg" alt="" width="24" height="24">
+  </a>
+  <a class="abs social" data-reveal="down" data-d="140" href="#" aria-label="Instagram" style="--x:1378;--y:41;--w:23;--h:23">
+    <img src="assets/instagram.svg" alt="" width="23" height="23">
+  </a>
+</header>
+
+<main>
+
+<!-- ============ PAGE CATÉGORIE ============
+     Une seule page pour les six catégories : categorie.html?c=textiles | rangements | assises | objets | art | luminaires.
+     Titre, fil d'Ariane et cartes sont remplis depuis le catalogue ci-dessous (à remplacer par le CMS). -->
+<section class="cat-page" aria-labelledby="cat-title">
+  <nav class="breadcrumb" data-reveal="down" aria-label="Fil d’Ariane">
+    <ol>
+      <li><a href="index.html#categories">Catégories</a></li>
+      <li><img src="assets/dot-small.svg" alt="" width="10" height="10"><span aria-current="page" data-cat-name></span></li>
+    </ol>
+  </nav>
+
+  <div class="cat-page-head">
+    <h1 id="cat-title" data-reveal="up" data-cat-name></h1>
+    <!-- Filtres à facettes (categorie.js) : un bouton par facette ouvre ses valeurs en dessous -->
+    <div class="cat-filters" data-reveal="up" data-d="120">
+      <div class="facets" role="group" aria-label="Filtrer par"></div>
+    </div>
+  </div>
+  <!-- Rangée réservée sous le titre : choix actifs à gauche, valeurs de la facette ouverte à droite.
+       Sa hauteur est toujours là, la grille ne bouge donc pas quand on ouvre un filtre. -->
+  <div class="facet-row">
+    <div class="facet-active" aria-live="polite"></div>
+    <div class="cat-filters facet-panel" id="facet-panel" aria-hidden="true">
+      <ul class="facet-options" role="group"></ul>
+    </div>
+  </div>
+
+  <ul class="cat-grid" id="cat-grid" data-stagger="110"></ul>
+</section>
+
+</main>
+
+<!-- ============ PIED DE PAGE (coordonnées reprises de kus.design) ============ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-logo" href="index.html" aria-label="KUS — accueil"></a>
+      <p><a href="index.html#a-propos">Morges - Suisse</a></p>
+    </div>
+    <div class="footer-info">
+      <p>Vente en ligne - livraisons</p>
+      <p>Showroom expo-vente sur rendez-vous</p>
+      <p>Nous contacter au <a href="tel:+41796214794">079 621 47 94</a></p>
+      <p>Envoi et livraison : <a href="index.html#a-propos">régions et pays</a></p>
+      <p><a href="mailto:heike@kus.design">heike@kus.design</a></p>
+    </div>
+    <nav class="footer-nav" aria-label="Pied de page">
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="index.html#nouveautes">Nouveautés</a></li>
+        <li><a href="categorie.html?c=archives">Archives</a></li>
+        <li><a href="index.html#a-propos">À propos</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+      <ul>
+        <li><a href="categorie.html?c=assises">Assises</a></li>
+        <li><a href="categorie.html?c=rangements">Rangement</a></li>
+        <li><a href="categorie.html?c=luminaires">Luminaires</a></li>
+        <li><a href="categorie.html?c=objets">Objets</a></li>
+        <li><a href="categorie.html?c=textiles">Textiles</a></li>
+        <li><a href="categorie.html?c=art">Art et artisanat</a></li>
+      </ul>
+    </nav>
+    <form class="footer-news kus-form" data-endpoint="">
+      <p class="footer-news-title" id="news-label">Recevez notre newsletter et les nouveautés kus</p>
+      <div class="footer-news-row">
+        <input type="email" name="email" required placeholder="Ex. email@exemple.fr" aria-labelledby="news-label" autocomplete="email">
+        <button type="submit">envoyer</button>
+      </div>
+      <p class="form-done" role="status" hidden>C’est noté !</p>
+    </form>
+  </div>
+  <div class="footer-bottom">
+    <p>© kus.design</p>
+    <ul class="footer-social">
+      <li><a href="https://www.facebook.com/kusdesign-908105879392992" aria-label="Facebook" rel="noopener" target="_blank"><span class="footer-icon" style="--icon:url(assets/facebook.svg)"></span></a></li>
+      <li><a href="https://www.instagram.com/kus.design" aria-label="Instagram" rel="noopener" target="_blank"><span class="footer-icon" style="--icon:url(assets/instagram.svg)"></span></a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="catalogue.js?v=1"></script>
+<script src="catalogue-ui.js?v=2"></script>
+<script src="categorie.js?v=12"></script>
+<script src="main.js?v=101"></script>
+</body>
+</html>
