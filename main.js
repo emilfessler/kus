@@ -1,3 +1,5 @@
+// produit.js (chargé avant) a posé les photos de la pièce : la galerie peut s'afficher
+document.documentElement.classList.remove('kus-filling');
 /* Largeur de la barre de défilement (Windows : ~15 px) : l'échelle du site (--u) se cale
    sur la largeur réellement visible, pour des marges égales à gauche et à droite. */
 (() => {

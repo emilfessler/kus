@@ -8,11 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=126">
-<link rel="stylesheet" href="produit.css?v=59">
+<link rel="stylesheet" href="produit.css?v=60">
 <link rel="stylesheet" href="designer.css?v=6">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('kus-page-transition')) document.documentElement.classList.add('pt-in'); } catch (e) {}
+  // photos de la maquette (SE40) cachées tant que produit.js n'a pas posé celles de la pièce : pas de flash
+  document.documentElement.classList.add('kus-filling');
 </script>
 </head>
 <body class="page-product">
@@ -276,6 +278,6 @@
 <script src="catalogue-ui.js?v=13"></script>
 <script src="designers.js?v=2"></script>
 <script src="produit.js?v=17"></script>
-<script src="main.js?v=119"></script>
+<script src="main.js?v=120"></script>
 </body>
 </html>

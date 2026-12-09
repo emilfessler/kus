@@ -845,3 +845,9 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
   .product .product-head > .price { margin-top: -8px; }   /* garde l'écart de 12 px de l'en-tête */
   .product .product-head > .product-desc { order: 9; }
 }
+
+/* Tant que produit.js n'a pas remplacé les photos de la maquette par celles de la pièce
+   (classe posée dans <head>, retirée par main.js), la galerie ne montre aucune photo :
+   sinon la SE40 apparaissait une fraction de seconde à l'arrivée depuis une carte. */
+.kus-filling .gallery .slide,
+.kus-filling .gallery-thumbs > * { visibility: hidden; }
