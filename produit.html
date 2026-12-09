@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=104">
-<link rel="stylesheet" href="produit.css?v=45">
-<link rel="stylesheet" href="designer.css?v=2">
+<link rel="stylesheet" href="styles.css?v=126">
+<link rel="stylesheet" href="produit.css?v=59">
+<link rel="stylesheet" href="designer.css?v=6">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('kus-page-transition')) document.documentElement.classList.add('pt-in'); } catch (e) {}
@@ -60,9 +60,9 @@
 
 <main>
 
-<!-- ============ PRODUIT (Figma y 110–1167) ============ -->
-<section class="stage product" style="--h:1057" aria-labelledby="product-title">
-  <nav class="abs breadcrumb" data-reveal="down" aria-label="Fil d’Ariane" style="--x:50;--y:75">
+<!-- ============ PRODUIT (Figma « Mise en page 01 — Photo à gauche », y 110–1085) ============ -->
+<section class="stage product" style="--h:975" aria-labelledby="product-title">
+  <nav class="abs breadcrumb" data-reveal="down" aria-label="Fil d’Ariane" style="--x:800;--y:60;--w:554">
     <ol>
       <li><a href="index.html#categories">Catégories</a></li>
       <li><img src="assets/dot-small.svg" alt="" width="10" height="10"><a href="categorie.html?c=assises">Assises</a></li>
@@ -70,12 +70,15 @@
     </ol>
   </nav>
 
-  <div class="abs product-bg bleed-both" data-reveal="wipe-up" style="--x:0;--y:120;--w:715;--h:800"></div>
+  <div class="abs product-bg" data-reveal="fade" style="--x:163;--y:62;--w:550;--h:759"></div>
+
+  <!-- Vignettes : une par photo, à gauche de la photo principale (remplies par produit.js) -->
+  <div class="abs gallery-thumbs" data-reveal="fade" data-d="150" style="--x:49;--y:62;--w:94;--h:759" role="group" aria-label="Choisir une photo"></div>
 
   <!-- Galerie = tout le rectangle blanc (jusqu'au bord gauche de l'écran).
        Vue 1 : chaise détourée, cadrage Figma, centrée. Vues suivantes : photos plein cadre.
        Pour ajouter une photo : une <img class="slide slide-photo" …> de plus, le compteur suit tout seul. -->
-  <div class="abs gallery crop bleed-both" data-reveal="up" data-d="250" style="--x:0;--y:120;--w:715;--h:800" aria-roledescription="carrousel" aria-label="Photos du produit">
+  <div class="abs gallery crop" data-reveal="fade" data-d="150" style="--x:163;--y:62;--w:550;--h:759" aria-roledescription="carrousel" aria-label="Photos du produit">
     <div class="slide slide-cutout is-active">
       <img src="assets/image6.webp" alt="Chaise de bureau Egon Eiermann SE40, vue de profil" style="width:156.73%;height:103.47%;left:-30.91%;top:-3.47%">
     </div>
@@ -90,21 +93,25 @@
       <img src="assets/arrow-next.svg" alt="" width="44" height="53">
     </button>
   </div>
-  <p class="abs gallery-count shift-right" data-reveal="fade" data-d="600" style="--x:630;--y:878" aria-live="polite"><span class="gallery-current">01</span>/<span class="gallery-total">03</span></p>
 
-  <div class="abs product-head shift-right" style="--x:735;--y:120;--w:665">
+  <!-- Colonne de droite (titre, designer, prix, description) : y 120 → 500 ; la description remplit le reste et défile si elle est longue -->
+  <div class="abs product-head" style="--x:800;--y:120;--w:554;--h:380">
     <h1 id="product-title" data-reveal="up" data-d="150">Egon Eiermann SE40</h1>
-    <button type="button" class="designer-avatar crop" data-reveal="scale" data-d="350"
+    <!-- Designer : petit portrait rond + nom ; ouvre le panneau « À propos » -->
+    <button type="button" class="designer-avatar" data-reveal="up" data-d="250"
             aria-expanded="false" aria-controls="designer" title="À propos d’Egon Eiermann">
-      <img src="assets/image22.webp" alt="Afficher la présentation d’Egon Eiermann" style="width:106.26%;height:100%;left:0.25%;top:0">
+      <span class="avatar-dot"><img class="avatar-cover" src="assets/image22.webp" alt=""></span>
+      <span class="designer-name">Egon Eiermann</span>
     </button>
+    <!-- Prix : sous le designer (y 365 dans la maquette) ; suit le titre s'il passe sur deux lignes. Montant provisoire. -->
+    <p class="price" data-reveal="up" data-d="200">CHF 1’450.–</p>
+    <p class="product-desc" data-reveal="up" data-d="300">
+    Kus vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.
+    </p>
   </div>
 
-  <p class="abs product-desc shift-right" data-reveal="up" data-d="300" style="--x:735;--y:372;--w:666">
-    Kus vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.
-  </p>
 
-  <dl class="abs specs shift-right" data-stagger="90" style="--x:735;--y:527;--w:666;--h:240">
+  <dl class="abs specs" data-stagger="90" style="--x:800;--y:520;--w:554">
     <div class="spec" data-reveal="up"><dt>Année</dt><dd>1960</dd></div>
     <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
     <div class="spec" data-reveal="up"><dt>Designer</dt><dd>Egon Eiermann</dd></div>
@@ -114,16 +121,11 @@
     <div class="spec" data-reveal="up"><dt>Dimension</dt><dd>50cm x 16cm x 17cm</dd></div>
     <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
     <div class="spec" data-reveal="up"><dt>Couleur</dt><dd><img class="swatches" src="assets/swatches.svg" alt="Blanc cassé, brun" width="286.052" height="20"></dd></div>
-    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
-    <!-- Rempli automatiquement depuis data-stock du bouton « Acquérir » (champ CMS « Disponibles ») -->
-    <div class="spec" data-reveal="up"><dt>Disponibles</dt><dd data-stock-display></dd></div>
   </dl>
 
-  <!-- Prix : sur sa propre ligne, au-dessus de la quantité et du bouton (maquette 32:2). Montant provisoire. -->
-  <p class="abs price shift-right" data-reveal="up" data-d="150" style="--x:735;--y:806;--h:32">CHF 1’450.–</p>
-  <button class="abs buy shift-right" type="button" data-add-to-cart data-stock="3" data-id="se40-727" data-name="Egon Eiermann SE40" data-sku="727" data-price="1450" data-image="assets/image6.webp" data-reveal="up" data-d="300" style="--x:877;--y:868;--w:523;--h:51">Acquérir</button>
+  <button class="abs buy" type="button" data-add-to-cart data-stock="3" data-id="se40-727" data-name="Egon Eiermann SE40" data-sku="727" data-price="1450" data-image="assets/image6.webp" data-reveal="up" data-d="300" style="--x:955;--y:769;--w:286;--h:51">Acheter</button>
 
-  <div class="abs qty shift-right" data-reveal="up" data-d="200" style="--x:735;--y:868;--w:131;--h:51" role="group" aria-label="Quantité">
+  <div class="abs qty" data-reveal="up" data-d="200" style="--x:800;--y:769;--w:131;--h:51" role="group" aria-label="Quantité">
     <button type="button" class="qty-btn" data-step="-1" aria-label="Retirer un"><span class="qty-minus"></span></button>
     <output class="qty-value" aria-live="polite">1</output>
     <button type="button" class="qty-btn" data-step="1" aria-label="Ajouter un"><img src="assets/plus-small.svg" alt="" width="12" height="13"></button>
@@ -271,9 +273,9 @@
 </footer>
 
 <script src="catalogue.js?v=1"></script>
-<script src="catalogue-ui.js?v=2"></script>
+<script src="catalogue-ui.js?v=13"></script>
 <script src="designers.js?v=2"></script>
-<script src="produit.js?v=5"></script>
-<script src="main.js?v=101"></script>
+<script src="produit.js?v=17"></script>
+<script src="main.js?v=119"></script>
 </body>
 </html>

@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=104">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css?v=126">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('kus-intro'))document.documentElement.classList.add('no-intro')}catch(e){}</script>
 <script type="importmap">
   { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -328,30 +328,29 @@
 </section>
 
 <!-- ============ À PROPOS (Figma y 3550–4750) ============ -->
-<section class="stage about" id="a-propos" style="--h:1200" aria-label="À propos">
-  <div class="collage">
-    <div class="abs bleed-left" data-reveal="wipe-up" data-d="0" style="--x:0;--y:174;--w:300;--h:400">
+<section class="stage about" id="a-propos" style="--h:840" aria-label="À propos" data-reveal-group>
+  <!-- Collage (Figma 50:195) : trois photos d'atelier, cercle vert, portrait détouré par-dessus -->
+  <div class="collage" data-reveal-anchor>
+    <div class="abs bleed-left" data-reveal="wipe-up" data-d="0" style="--x:0;--y:120;--w:222.1;--h:295.9">
       <img loading="lazy" decoding="async" class="cover" src="assets/image11.webp" alt="">
     </div>
-    <div class="abs crop" data-reveal="wipe-up" data-d="150" style="--x:300;--y:174;--w:369;--h:401">
+    <div class="abs crop" data-reveal="wipe-up" data-d="150" style="--x:222.1;--y:120;--w:272.3;--h:295.9">
       <img loading="lazy" decoding="async" src="assets/image12.webp" alt="" style="width:170.95%;height:106.57%;left:0;top:0">
     </div>
-    <div class="abs" data-reveal="wipe-up" data-d="300" style="--x:310;--y:575;--w:359;--h:378">
-      <img loading="lazy" decoding="async" class="fill" src="assets/image13.webp" alt="">
+    <div class="abs bleed-left" data-reveal="wipe-up" data-d="300" style="--x:0;--y:416;--w:493.6;--h:278.9">
+      <img loading="lazy" decoding="async" class="cover about-bottom" src="assets/image13.webp" alt="">
     </div>
-    <div class="abs about-tint bleed-left" data-reveal="fade" data-d="450" style="--x:-31;--y:174;--w:700;--h:780"></div>
-    <!-- Portrait détouré (Figma 36:200, taille de la maquette) : la silhouette est centrée sur le bloc
-         du collage (0 → 669) ; coupé au pied du collage -->
-    <div class="abs crop about-portrait" data-reveal="wipe-up" data-d="550" style="--x:18.5;--y:4;--w:729;--h:950">
-      <img loading="lazy" decoding="async" src="assets/heike-portrait.webp" alt="Heike Schildhauer, fondatrice de Kus.design" width="1024" height="1536" style="width:112.21%;height:129.16%;left:-6.1%;top:-7.72%">
+    <div class="abs about-tint about-circle" data-reveal="circle" data-d="350" style="--x:299;--y:218;--w:378;--h:379"></div>
+    <div class="abs crop about-portrait" data-reveal="portrait" data-d="500" style="--x:303.3;--y:158.3;--w:411.7;--h:536.5">
+      <img loading="lazy" decoding="async" src="assets/heike-portrait.webp" alt="Heike Schildhauer, fondatrice de Kus.design" width="1024" height="1536" style="width:112.21%;height:129.16%;left:-6.1%;top:-3.42%">
     </div>
   </div>
 
-  <div class="abs body-text about-text" data-stagger="130" style="--x:759;--y:406;--w:541">
-    <p data-reveal="up">KUS vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.</p>
-    <p data-reveal="up">Kus.design a été créé en 2019 par l’artiste multidisciplinaire et céramiste suisse Heike Schildhauer.</p>
-    <p data-reveal="up">Passionnés par le savoir-faire artisanal, nous vous conseillons volontiers sur le choix de tissus en matière naturelle, ainsi que sur les étoffes réalisées en tissage manuel ou sur l’exécution de décors en broderie.</p>
-    <p data-reveal="up">Notre savoir-faire s’étend aussi aux techniques du rotin, au travail du bois, au sanglage des assises, à la réalisation de pièces en céramique et d’oeuvres d’art.</p>
+  <div class="abs body-text about-text" style="--x:770;--y:177;--w:541">
+    <p data-reveal="up" data-d="250">KUS vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.</p>
+    <p data-reveal="up" data-d="310">Kus.design a été créé en 2019 par l’artiste multidisciplinaire et céramiste suisse Heike Schildhauer.</p>
+    <p data-reveal="up" data-d="360">Passionnés par le savoir-faire artisanal, nous vous conseillons volontiers sur le choix de tissus en matière naturelle, ainsi que sur les étoffes réalisées en tissage manuel ou sur l’exécution de décors en broderie.</p>
+    <p data-reveal="up" data-d="400">Notre savoir-faire s’étend aussi aux techniques du rotin, au travail du bois, au sanglage des assises, à la réalisation de pièces en céramique et d’oeuvres d’art.</p>
   </div>
 </section>
 
@@ -439,11 +438,11 @@
 </footer>
 
 <script src="catalogue.js?v=1"></script>
-<script src="catalogue-ui.js?v=2"></script>
-<script src="main.js?v=101"></script>
-<script type="module" src="chair3d.js?v=45"></script>
-<script type="module" src="stool3d.js?v=7"></script>
-<script type="module" src="cats3d.js?v=29"></script>
+<script src="catalogue-ui.js?v=13"></script>
+<script src="main.js?v=119"></script>
+<script type="module" src="chair3d.js?v=46"></script>
+<script type="module" src="stool3d.js?v=8"></script>
+<script type="module" src="cats3d.js?v=30"></script>
 
 </body>
 </html>

@@ -1,0 +1,61 @@
+/* KUS — pages WordPress (blog, panier, paiement, compte) dans l'en-tête et le pied du site.
+   Couleurs unies, DM Mono, mêmes teintes que styles.css. */
+.kus-shell {
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: calc(60 * var(--u)) calc(50 * var(--u)) calc(140 * var(--u));
+  min-height: 60vh;
+}
+.kus-page { max-width: 900px; }
+.kus-blog { max-width: none; }
+.kus-title {
+  font-size: max(28px, calc(56 * var(--u)));
+  line-height: 1.1;
+  font-weight: 300;
+  margin: 0 0 calc(48 * var(--u));
+  color: var(--ink);
+}
+.kus-date { font-size: 13px; letter-spacing: .04em; margin-bottom: 12px; }
+.kus-content { font-size: max(14px, calc(18 * var(--u))); line-height: 1.6; }
+.kus-content p, .kus-content ul, .kus-content ol { margin: 0 0 1.2em; }
+.kus-content ul { list-style: disc; padding-left: 1.2em; }
+.kus-content h2, .kus-content h3 { font-weight: 400; margin: 1.6em 0 .6em; }
+.kus-content a { text-decoration: underline; text-underline-offset: 3px; }
+.kus-content img { max-width: 100%; height: auto; }
+.kus-cover { margin: 0 0 32px; }
+.kus-cover img { width: 100%; height: auto; }
+
+/* Liste des articles */
+.kus-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 48px 32px; }
+.kus-post-card h2 { font-size: max(18px, calc(24 * var(--u))); line-height: 1.25; margin-bottom: 10px; }
+.kus-post-card .kus-cover { margin-bottom: 16px; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper); }
+.kus-post-card .kus-cover img { height: 100%; object-fit: cover; transition: scale .6s; }
+.kus-post-card a:hover .kus-cover img { scale: 1.03; }
+.kus-excerpt { font-size: 14px; line-height: 1.55; }
+.pagination, .navigation.pagination { margin-top: 64px; }
+.nav-links { display: flex; gap: 18px; font-size: 16px; }
+.nav-links .current { text-decoration: underline; text-underline-offset: 4px; }
+
+/* WooCommerce : boutons et champs au style du site (vert KUS, sans arrondi ni dégradé) */
+.kus-shell .wc-block-components-button:not(.is-link),
+.kus-shell .wp-element-button,
+.kus-shell .button,
+.kus-shell button[type="submit"] {
+  background: var(--green) !important;
+  color: var(--sand) !important;
+  border: .667px solid var(--green) !important;
+  border-radius: 0 !important;
+  font-family: var(--mono) !important;
+  box-shadow: none !important;
+}
+.kus-shell .wc-block-components-button:not(.is-link):hover,
+.kus-shell .wp-element-button:hover,
+.kus-shell .button:hover { background: transparent !important; color: var(--green) !important; }
+.kus-shell input, .kus-shell select, .kus-shell textarea,
+.kus-shell .wc-block-components-text-input input,
+.kus-shell .wc-blocks-components-select__select {
+  font-family: var(--mono) !important;
+  border-radius: 0 !important;
+  background: var(--paper);
+}
+.kus-shell, .kus-shell .wc-block-components-title, .kus-shell .wc-block-components-product-name { font-family: var(--mono); }

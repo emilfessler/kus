@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   gap: calc(20 * var(--u));
-  font-size: max(14px, calc(20 * var(--u)));
+  font-size: var(--fs-ui);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -16,7 +16,9 @@
 .breadcrumb a { transition: color .2s; }
 .breadcrumb a:hover { color: var(--terracotta); }
 
-.product-bg { background: #fff; }
+/* Fond blanc seulement derrière les pièces détourées ; les photos n'ont pas de fond */
+.product-bg { background: transparent; }
+.is-cut .product-bg, .is-cut .gallery { background: #fff; }
 
 /* ---------- Galerie ---------- */
 .gallery { z-index: 1; outline: none; }
@@ -39,7 +41,7 @@
 .gallery .slide.is-leaving { opacity: 0; translate: -6% 0; }
 .gallery-count {
   padding: calc(6.667 * var(--u));
-  font-size: max(12px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   color: var(--green);
   line-height: normal;
   white-space: nowrap;
@@ -53,7 +55,7 @@
   gap: 16px;
 }
 .product-head h1 {
-  font-size: max(26px, calc(40 * var(--u)));
+  font-size: var(--fs-title);
   font-weight: 500;
   color: var(--green);
   line-height: 1;
@@ -67,7 +69,7 @@
   border-radius: 50%;
 }
 .product-desc {
-  font-size: max(13px, calc(16 * var(--u)));
+  font-size: var(--fs-text-l);
   line-height: normal;
   color: var(--ink);
 }
@@ -78,7 +80,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: max(13px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   line-height: 1;
 }
 .spec { display: flex; align-items: center; justify-content: space-between; gap: 1ch; }
@@ -94,7 +96,7 @@
   border: .667px solid var(--green);
   padding: calc(6.667 * var(--u));
   font-family: var(--mono);
-  font-size: max(18px, calc(27.692 * var(--u)));
+  font-size: var(--fs-accent);
   line-height: normal;
   cursor: pointer;
 }
@@ -118,20 +120,18 @@
 .qty-btn:hover { opacity: .55; }
 .qty-btn img { width: 12px; height: 13px; }
 .qty-minus { display: block; width: 15px; height: 1px; background: var(--green); }
-.qty-value { font-size: max(16px, calc(20 * var(--u))); font-weight: 300; line-height: 1; }
-.qty-value.bump { animation: qty-bump .35s var(--ease-out); }
-@keyframes qty-bump { 40% { scale: 1.35; } }
+.qty-value { font-size: var(--fs-text-l); font-weight: 300; line-height: 1; }
 
 /* ---------- À propos du designer ---------- */
 .designer-col { display: flex; flex-direction: column; justify-content: space-between; }
 .designer-col h2 {
-  font-size: max(26px, calc(40 * var(--u)));
+  font-size: var(--fs-title);
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.7px;
   color: var(--green);
 }
-.designer-text { font-size: max(13px, calc(16 * var(--u))); line-height: 1.5; color: var(--ink); }
+.designer-text { font-size: var(--fs-text); line-height: 1.5; color: var(--ink); }
 .designer-text p + p { margin-top: 12px; }
 .designer-text .lead { color: var(--green); line-height: 1.6875; margin-bottom: calc(36 * var(--u)); }
 
@@ -142,7 +142,7 @@
   align-items: baseline;
   gap: calc(150 * var(--u));
   padding-left: calc(43 * var(--u));
-  font-size: max(18px, calc(24 * var(--u)));
+  font-size: var(--fs-accent-l);
   color: var(--ink);
 }
 .related-head h2 { white-space: nowrap; }
@@ -168,13 +168,13 @@
   .site-header .logo { width: 32px; height: 36px; }
   .site-header .social { width: 22px; height: 22px; }
   .site-header .main-nav { position: static; transform: none; width: auto; height: auto; grid-column: 1 / -1; grid-row: 2; }
-  .site-header .main-nav ul { justify-content: flex-start; gap: 6px 12px; font-size: 12px; }
+  .site-header .main-nav ul { justify-content: flex-start; gap: 6px 12px; font-size: var(--fs-ui); }
 
   .product, .designer { height: auto; display: flex; flex-direction: column; padding: 0 16px 48px; gap: 20px; }
   .product .abs, .designer .abs { position: relative; left: auto; top: auto; width: auto; height: auto; }
   .product-bg { display: none; }
   .breadcrumb { order: 0; }
-  .gallery { order: 1; aspect-ratio: 495 / 749; max-height: 70vh; background: #fff; margin: 0 -16px; }
+  .gallery { order: 1; aspect-ratio: 495 / 749; max-height: 70vh; margin: 0 -16px; }
   .gallery .slide-cutout { width: auto; height: 100%; aspect-ratio: 495 / 749; }
   .gallery-count { order: 2; align-self: flex-end; margin-top: -12px; }
   .product-head { order: 3; }
@@ -403,7 +403,7 @@ button.designer-avatar[aria-expanded="true"] { box-shadow: 0 0 0 4px var(--sand)
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: max(13px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   color: var(--green);
   cursor: pointer;
   opacity: 0;
@@ -434,7 +434,6 @@ button.designer-avatar[aria-expanded="true"] { box-shadow: 0 0 0 4px var(--sand)
 }
 
 /* ---------- Raffinement : registre haut de gamme ---------- */
-.qty-value.bump { animation: none; }
 button.designer-avatar,
 button.designer-avatar:hover,
 button.designer-avatar:focus-visible,
@@ -476,7 +475,7 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
 .price {
   display: flex;
   align-items: center;
-  font-size: max(18px, calc(27.692 * var(--u)));
+  font-size: var(--fs-title-s);
   font-weight: 400;
   line-height: 1;
   color: var(--green);
@@ -498,11 +497,8 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
   .specs.abs { justify-content: space-between; }   /* maquette 32:2 : 6 lignes réparties sur 240 */
 }
 
-/* La galerie porte elle-même le fond blanc : la flèche « négative » (mode différence)
-   a ainsi du blanc à inverser et devient noire sur les zones blanches */
-.gallery { background: #fff; }
 
-/* ---------- Fiche produit : contenu calé sur la largeur de l'en-tête ----------
+/* ---------- Fiche produit : échelle de la composition et bloc « Pourrait vous intéresser » ----------
    Le contenu de la fiche (photo à gauche, texte à droite, de x 0 à x 1400 dans la maquette)
    occupe exactement la largeur de l'en-tête : du bord gauche du logo (x 50) au bord droit
    de la dernière icône (x 1401). La photo n'est plus collée au bord gauche. La section se réduit aussi si l'écran est trop bas, pour que
@@ -514,20 +510,17 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
     --head-l: calc(var(--bleed) + 50 * var(--u0));          /* bord gauche du logo */
     --head-r: calc(var(--bleed) + 49 * var(--u0));          /* marge à droite de la dernière icône */
   }
+  /* Maquette « Mise en page 01 — Photo à gauche » : composition centrée dans 1450 px.
+     Elle se réduit si l'écran est bas, pour que la photo entière et « Acheter » restent visibles à l'arrivée. */
   .stage.product {
-    --u: min(calc(var(--head-w) / 1400), calc((100svh - 110 * var(--u0) - 28px) / 912));
-    --ux: calc(var(--head-w) / 1400);                      /* échelle horizontale : toujours la largeur de l'en-tête */
-    --bleed: 0px;                                          /* plus de débord jusqu'au bord de l'écran */
-    max-width: calc(1400 * var(--ux));
+    --u: min(var(--u0), calc((100svh - 110 * var(--u0) - 24px) / 830));
+    width: calc(1450 * var(--u));
+    /* l'échelle typographique suit l'échelle propre de la fiche */
+    --fs-caption: max(12px, calc(13 * var(--u))); --fs-ui: max(12px, calc(14 * var(--u)));
+    --fs-text: max(14px, calc(16 * var(--u))); --fs-text-l: max(15px, calc(18 * var(--u)));
+    --fs-accent: max(17px, calc(20 * var(--u))); --fs-accent-l: max(18px, calc(24 * var(--u)));
+    --fs-title-s: max(22px, calc(30 * var(--u))); --fs-title: max(26px, calc(40 * var(--u)));
   }
-  /* bords toujours calés sur l'en-tête, même quand la section se réduit (écran bas) :
-     la photo part du bord gauche, la colonne de texte finit au bord droit */
-  .product .abs.shift-right { left: calc(1400 * var(--ux) - (1400 - var(--x)) * var(--u)); }
-  /* bloc image : du bord gauche de l'en-tête jusqu'à 40 px de la colonne de texte (x 735) */
-  .stage.product { --gal-w: calc(1400 * var(--ux) - 665 * var(--u) - 40px); }
-  .product .abs.bleed-both { left: 0; width: var(--gal-w); }
-  .product .abs.gallery-count.shift-right { left: calc(var(--gal-w) - 85 * var(--u)); }   /* reste au coin de la photo */
-  .product .abs.breadcrumb { left: 0; }                    /* aligné sur le bord de la photo */
   /* la description s'appuie sur le haut des caractéristiques (y 647) et grandit vers le haut :
      sur un petit écran, son texte (taille minimale 13 px) ne peut plus les recouvrir */
   /* maquette 32:2 : la description suit le titre (y 372) et s'arrête avant les caractéristiques (y 527) */
@@ -638,3 +631,217 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
 
 /* Pièce vendue (archives) : ni prix ni quantité */
 .is-sold .product .price, .is-sold .product .qty { visibility: hidden; }
+
+
+/* =====================================================================
+   Maquette « Mise en page 01 — Photo à gauche » (Figma 48:2)
+   Photo 550 × 759 au centre gauche, vignettes à sa gauche ; colonne de droite (x 800, 554 px) :
+   fil d'Ariane, titre, designer, prix, description, caractéristiques, quantité + « Acheter ».
+   ===================================================================== */
+/* Vignettes : colonne centrée sur la hauteur de la photo, défile s'il y en a beaucoup */
+.gallery-thumbs {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: calc(21 * var(--u));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.gallery-thumbs::-webkit-scrollbar { display: none; }
+.thumb {
+  flex: none;
+  width: 100%;
+  height: calc(86 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: .55;
+  transition: opacity .35s var(--ease-out);
+}
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb:hover, .thumb.is-active { opacity: 1; }
+.thumb:focus-visible { outline: 1px solid var(--green); outline-offset: 3px; }
+
+/* Titre + designer */
+.product .abs.product-head { height: calc(var(--h) * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(19 * var(--u)); }
+@media (max-width: 760px) { .product .abs.product-head { height: auto !important; } }
+.product-head h1 {
+  font-size: var(--fs-title);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--green);
+  -webkit-line-clamp: 2;
+}
+.product-head .designer-avatar,
+.product-head button.designer-avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+  color: var(--green);
+  font: inherit;
+  font-size: var(--fs-text-l);
+  line-height: 1.2;
+  text-align: left;
+}
+button.designer-avatar { cursor: pointer; }
+button.designer-avatar:hover,
+button.designer-avatar:focus-visible,
+button.designer-avatar[aria-expanded="true"] { box-shadow: none; }
+.js button.designer-avatar[data-reveal].is-in:hover { scale: 1; }
+.avatar-dot {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max(18px, calc(22 * var(--u)));
+  height: max(17px, calc(21 * var(--u)));
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--green);
+}
+.designer-avatar .avatar-dot > img.avatar-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; filter: grayscale(1); scale: 1; }
+.avatar-dot .avatar-initials { font-size: 8px; color: var(--sand); }
+.product-head .designer-avatar.is-empty { display: inline-flex; background: none; }
+.designer-name { position: relative; }
+button.designer-avatar .designer-name::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .5s cubic-bezier(.16, 1, .3, 1);
+}
+button.designer-avatar:hover .designer-name::after,
+button.designer-avatar:focus-visible .designer-name::after { transform: scaleX(1); transform-origin: left; }
+
+/* Prix : dans le bloc du titre, à y 365 quand le titre tient sur une ligne */
+.product .product-head .price { margin-top: calc(28 * var(--u)); font-size: var(--fs-title-s); line-height: calc(42 * var(--u)); font-weight: 400; color: var(--green); }
+@media (max-width: 760px) { .product .product-head .price { margin-top: 4px; line-height: 1.3; } }
+
+/* Fil d'Ariane : 14 px */
+.product .breadcrumb { font-size: var(--fs-ui); color: var(--ink); gap: calc(8 * var(--u)); }
+
+/* Description : 18 / 28, défile dans son cadre si elle est longue */
+.product-desc { font-size: var(--fs-text-l); line-height: 1.556; color: var(--ink); }
+@media (min-width: 761px) {
+  .product .product-head .product-desc {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    margin-top: calc(24 * var(--u));      /* y 450 quand le titre tient sur une ligne */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(48, 69, 51, .35) transparent;
+    padding-right: 10px;
+  }
+}
+
+/* Caractéristiques : lignes de 24, filet, 8 d'écart */
+.specs.abs { justify-content: flex-start; gap: calc(8 * var(--u)); }
+.spec { min-height: calc(24 * var(--u)); }
+.spec dt { font-size: var(--fs-ui); color: var(--green); }
+.spec dd { font-size: var(--fs-text); color: var(--green); }
+
+/* Achat */
+.product .buy { font-size: var(--fs-accent); font-weight: 500; line-height: 1.4; }
+.qty-value { font-size: var(--fs-text-l); font-weight: 400; }
+
+/* Mobile : vignettes en ligne sous la photo */
+@media (max-width: 760px) {
+  .gallery-thumbs { order: 2; flex-direction: row; justify-content: flex-start; gap: 8px; overflow-x: auto; overflow-y: hidden; }
+  .gallery-thumbs:empty { display: none; }
+  .thumb { width: 64px; height: 59px; }
+  .product .abs.product-head { gap: 12px; }
+  .product .product-head > * { order: 0; }       /* titre, designer, prix, description : dans l'ordre */
+}
+
+/* =====================================================================
+   RÉACTIVITÉ — retour au clic, galerie plus vive, panneau designer plus court à fermer
+   ===================================================================== */
+.buy { transition: background-color .25s, color .25s, scale .16s var(--ease-out); }
+.js .buy[data-reveal] {
+  transition:
+    opacity .5s var(--ease-ui) var(--d, 0ms),
+    translate .6s var(--ease-ui) var(--d, 0ms),
+    background-color .25s, color .25s, scale .16s var(--ease-ui);
+}
+.buy:not(:disabled):active { scale: .97; }
+.qty-btn { transition: opacity .2s, scale .16s var(--ease-out); }
+.qty-btn:active { scale: .85; }
+.gallery-arrow { transition: opacity .35s var(--ease-out), translate .35s var(--ease-out), scale .16s var(--ease-out); }
+.gallery-arrow:active { scale: .92; }
+.thumb { transition: opacity .25s, scale .16s var(--ease-out); }
+.thumb:active { scale: .96; }
+
+/* Galerie : on feuillette souvent, la photo suivante doit être posée avant le clic suivant */
+.gallery .slide { transition: opacity .35s var(--ease-out), translate .45s var(--ease-out); }
+
+/* Panneau designer : fermeture rapide, d'un seul geste */
+.designer-panel.is-closing { transition-duration: .3s; }
+.designer-panel.is-closing .pi,
+.designer-panel.is-closing h2 .line,
+.designer-panel.is-closing .designer-photo,
+.designer-panel.is-closing .designer-photo img { transition-delay: 0s; transition-duration: .3s; }
+
+@media (hover: none), (pointer: coarse) {
+  .gallery-next:hover, .gallery-prev:hover { translate: 0 0 !important; }
+  button.designer-avatar:hover img { scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-next:hover, .gallery-prev:hover { translate: 0 0 !important; }
+  button.designer-avatar:hover img, .js button.designer-avatar[data-reveal].is-in:hover { scale: 1; }
+  .buy:active, .qty-btn:active, .gallery-arrow:active, .thumb:active { scale: 1; }
+}
+
+/* =====================================================================
+   REVUE DU MOUVEMENT — avatar, panneau designer
+   ===================================================================== */
+.js button.designer-avatar[data-reveal] {
+  transition: opacity .5s var(--ease-ui) var(--d, 0ms), scale .6s var(--ease-ui) var(--d, 0ms), box-shadow .3s var(--ease-ui);
+}
+button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s var(--ease-ui); }
+
+/* Panneau designer : une fenêtre qu'on ouvre souvent — tout est lisible en moins d'une seconde */
+.designer-panel { transition: opacity .4s var(--ease-ui); }
+.designer-panel .designer-photo { transition: clip-path .7s var(--ease-io) .05s; }
+.designer-panel .designer-photo img { transition: scale .9s var(--ease-ui) .05s; }
+.designer-panel h2 .line { transition: translate .6s var(--ease-ui) .1s; }
+.designer-panel .pi {
+  transition: opacity .5s var(--ease-ui), translate .6s var(--ease-ui);
+  transition-delay: calc(.2s + var(--i) * 50ms);
+}
+.designer-panel.is-closing { transition-duration: .3s; }
+.designer-panel.is-closing .pi,
+.designer-panel.is-closing h2 .line,
+.designer-panel.is-closing .designer-photo,
+.designer-panel.is-closing .designer-photo img { transition-delay: 0s; transition-duration: .3s; }
+@media (prefers-reduced-motion: reduce) {
+  .designer-panel .designer-photo, .designer-panel .designer-photo img, .designer-panel h2 .line { transition: none; }
+  .designer-panel .pi { transition: opacity .2s; transition-delay: 0s; }
+}
+
+/* ---------- RESPONSIVE : ordre de la fiche sur mobile ----------
+   les descriptions du catalogue peuvent dépasser 800 px : « Acheter » tombait tout en bas.
+   L'en-tête se fond dans la colonne pour que titre, designer et prix, puis caractéristiques
+   et achat, passent avant la description. */
+@media (max-width: 760px) {
+  .product .abs.product-head { display: contents; }
+  .product .product-head > * { order: 3; align-self: flex-start; }
+  .product .product-head > .product-desc { align-self: stretch; }
+  .product .product-head > .designer-avatar,
+  .product .product-head > .price { margin-top: -8px; }   /* garde l'écart de 12 px de l'en-tête */
+  .product .product-head > .product-desc { order: 9; }
+}

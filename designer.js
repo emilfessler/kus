@@ -9,7 +9,7 @@
   const { esc } = K;
   const id = new URLSearchParams(location.search).get('d');
   const d = D.find(x => x.id === id);
-  const dot = '<img src="assets/dot-small.svg" alt="" width="10" height="10">';
+  const dot = '<img src="' + K.A + 'assets/dot-small.svg" alt="" width="10" height="10">';
   const crumbs = document.querySelector('.designer-page .breadcrumb ol');
   const grid = document.getElementById('cat-grid');
 
@@ -20,19 +20,19 @@
   // ---------- index : toutes les vignettes ----------
   if (!d) {
     document.title = 'Designers — KUS';
-    crumbs.innerHTML = `<li><a href="index.html#categories">Catégories</a></li><li>${dot}<span aria-current="page">Designers</span></li>`;
+    crumbs.innerHTML = `<li><a href="${K.link.home}#categories">Catégories</a></li><li>${dot}<span aria-current="page">Designers</span></li>`;
     document.querySelector('.designer-index-title').hidden = false;
     const ul = document.querySelector('.designer-grid');
     ul.hidden = false;
     ul.innerHTML = D.slice().sort((a, b) => a.name.split(' ').pop().localeCompare(b.name.split(' ').pop(), 'fr'))
-      .map(x => `<li data-reveal="up"><a href="designer.html?d=${x.id}">${vignette(x)}<span class="designer-name">${esc(x.name)}</span>${x.born ? `<span class="designer-dates">${x.born}${x.died ? '–' + x.died : ''}</span>` : ''}</a></li>`).join('');
+      .map(x => `<li data-reveal="up"><a href="${K.link.designer}?d=${x.id}">${vignette(x)}<span class="designer-name">${esc(x.name)}</span>${x.born ? `<span class="designer-dates">${x.born}${x.died ? '–' + x.died : ''}</span>` : ''}</a></li>`).join('');
     grid.remove();
     return;
   }
 
   // ---------- un designer ----------
   document.title = d.name + ' — KUS';
-  crumbs.innerHTML = `<li><a href="designer.html">Designers</a></li><li>${dot}<span aria-current="page">${esc(d.name)}</span></li>`;
+  crumbs.innerHTML = `<li><a href="${K.link.designer}">Designers</a></li><li>${dot}<span aria-current="page">${esc(d.name)}</span></li>`;
   const intro = document.querySelector('.designer-intro');
   intro.hidden = false;
   if (!d.img) intro.classList.add('no-photo');

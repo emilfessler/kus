@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';   // modèles compressés par gltfpack
+// Préfixe des fichiers (vide en statique ; dossier du thème sous WordPress)
+const KUS_A = window.KUS_BASE || '';
 
 // Fichiers partagés entre les scènes (HDRI, Wassily, échecs…) : téléchargés une seule fois
 THREE.Cache.enabled = true;
@@ -16,8 +18,8 @@ const near = el => new Promise(res => {
 });
 
 const holder = document.querySelector('.intro .intro-img');
-const MODEL = 'assets/3d/stool/swivel-stool.pack.glb';
-const HDRI = 'assets/3d/hdri/studio_small_08_1k.hdr';
+const MODEL = KUS_A + 'assets/3d/stool/swivel-stool.pack.glb';
+const HDRI = KUS_A + 'assets/3d/hdri/studio_small_08_1k.hdr';
 const FILL = 0.825;          // part de la hauteur du cadre occupée par le tabouret (comme sur la photo)
 const TURN_S = 48;           // un tour complet, très lent
 

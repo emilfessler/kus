@@ -157,7 +157,7 @@
     root.classList.add('is-ready');
     // Test manuel (getBoundingClientRect ignore clip-path, contrairement à IntersectionObserver,
     // qui ne verrait jamais un élément entièrement masqué par son volet)
-    let pending = [...document.querySelectorAll('[data-reveal]')];
+    let pending = [...document.querySelectorAll('[data-reveal]:not(.is-in)')];
     let queued = false;
     const check = () => {
       queued = false;
@@ -165,6 +165,15 @@
       const batch = new Map();   // échelonnage recalculé pour ce qui apparaît ensemble
       pending = pending.filter(el => {
         if (el.closest('.is-collapsed')) return true;         // section repliée : on attend son ouverture
+        // groupe (collage « À propos ») : une seule entrée pour tout le bloc, quand il est bien à l'écran,
+        // pour que l'ordre photos → cercle → portrait → texte ne dépende pas de la vitesse de défilement
+        const group = innerWidth > 760 && el.closest('[data-reveal-group]');
+        if (group) {
+          // repère : le collage lui-même (ses deux photos du haut entières à l'écran)
+          const g = (group.querySelector('[data-reveal-anchor]') || group).getBoundingClientRect();
+          if (g.top < innerHeight * .65 && g.bottom > 0) { reveal(el); return false; }
+          return true;
+        }
         const r = el.getBoundingClientRect();
         // vertical ET horizontal : les cartes du slider apparaissent aussi quand on le fait glisser
         if (r.top < limit && r.bottom > 0 && r.left < innerWidth - 40 && r.right > 40) {
@@ -187,13 +196,20 @@
     check();
   };
 
-  // Intro : le logo se dessine au centre, puis vole jusqu'à sa place dans le header
+  // Cercle « À propos » : calque GPU seulement pendant son entrée
+  document.querySelectorAll('.about [data-reveal="circle"]').forEach(c =>
+    c.addEventListener('transitionend', e => { if (e.propertyName === 'scale') c.classList.add('is-settled'); }));
+
+  // Intro : le logo se dessine au centre, puis vole jusqu'à sa place dans le header.
+  // Une seule fois par session : au retour sur l'accueil, la page s'affiche tout de suite, à sa position.
+  if (root.classList.contains('no-intro')) document.querySelectorAll('.loader').forEach(l => l.remove());
   const loader = document.querySelector('.loader');
   const runIntro = () => {
     const logo = loader.querySelector('.loader-logo');
     const target = document.querySelector('.hero .logo').getBoundingClientRect();
     const from = logo.getBoundingClientRect();
     const ease = 'cubic-bezier(.76,0,.24,1)';
+    try { sessionStorage.setItem('kus-intro', '1'); } catch (e) {}
 
     const draw = logo.animate(
       [{ clipPath: 'inset(100% 0 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }],
@@ -217,11 +233,21 @@
   if (reduced) {
     loader && loader.remove();
     root.classList.add('is-ready', 'logo-landed');
-    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-in'));
+    // mouvement réduit : rien ne bouge ; la section « À propos » garde seulement un fondu court à l'arrivée
+    document.querySelectorAll('[data-reveal]').forEach(el => { if (!el.closest('[data-reveal-group]')) el.classList.add('is-in'); });
+    startReveals();
   } else if (!loader) {
     // Pages sans intro (page produit...) : les apparitions demarrent tout de suite
     root.classList.add('logo-landed');
-    requestAnimationFrame(startReveals);
+    if (root.classList.contains('pt-in')) {
+      // Arrivée depuis une carte : la photo glisse d'abord seule ; à mi-course, les textes de la fiche
+      // suivent en un seul mouvement discret, dans l'ordre de lecture (en-tête : simple fondu, sur place)
+      [...document.querySelectorAll('.stage.product [data-reveal]')]
+        .filter(el => !el.matches('.product-bg, .gallery'))
+        .forEach((el, i) => el.style.setProperty('--d', Math.min(i, 14) * 40 + 'ms'));
+      document.querySelectorAll('.site-header [data-reveal]').forEach(el => el.style.setProperty('--d', '0ms'));
+      setTimeout(() => requestAnimationFrame(startReveals), 420);
+    } else requestAnimationFrame(startReveals);
   } else {
     scrollTo(0, 0);
     const go = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(runIntro);
@@ -230,12 +256,13 @@
   }
 
   // ---------- Page produit ----------
-  // Galerie : fleche suivante + compteur 01/03
+  // Galerie : vignettes, flèche qui suit le curseur, clavier (compteur 01/03 s'il existe)
   const gallery = document.querySelector('.gallery');
   if (gallery) {
     const slides = [...gallery.querySelectorAll('.slide')];
     const current = document.querySelector('.gallery-current');
     const total = document.querySelector('.gallery-total');
+    const thumbs = [...document.querySelectorAll('.gallery-thumbs .thumb')];
     if (total) total.textContent = String(slides.length).padStart(2, '0');
     const nextBtn = document.querySelector('.gallery-next');
     if (slides.length < 2 && nextBtn) nextBtn.hidden = true;
@@ -245,10 +272,17 @@
       index = (i + slides.length) % slides.length;
       prev.classList.remove('is-active');
       prev.classList.add('is-leaving');
-      setTimeout(() => prev.classList.remove('is-leaving'), 900);
+      clearTimeout(prev._leave);
+      prev._leave = setTimeout(() => prev.classList.remove('is-leaving'), 450);
       slides[index].classList.add('is-active');
       if (current) current.textContent = String(index + 1).padStart(2, '0');
+      thumbs.forEach((t, i) => {
+        t.classList.toggle('is-active', i === index);
+        if (i === index) { t.setAttribute('aria-current', 'true'); t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+        else t.removeAttribute('aria-current');
+      });
     };
+    thumbs.forEach((t, i) => t.addEventListener('click', () => { if (i !== index) show(i); }));
     const next = gallery.querySelector('.gallery-next');
     const prev = gallery.querySelector('.gallery-prev');
     if (next) next.addEventListener('click', () => show(index + 1));
@@ -270,7 +304,7 @@
       const cur = document.createElement('div');
       cur.className = 'gallery-cursor';
       cur.setAttribute('aria-hidden', 'true');
-      cur.innerHTML = '<img src="assets/arrow-next.svg" alt="" width="44" height="53">';
+      cur.innerHTML = '<img src="' + (window.KUS_BASE || '') + 'assets/arrow-next.svg" alt="" width="44" height="53">';
       gallery.appendChild(cur);
       let tx = 0, ty = 0, x = 0, y = 0, raf = 0, left = false;
       const loop = () => {
@@ -336,16 +370,25 @@
   }));
 
   // ---------- Transition carte -> page produit ----------
-  // Le fond de la carte grandit jusqu'au rectangle blanc de la fiche,
-  // l'objet glisse à la place de la galerie, puis la page produit
-  // s'ouvre déjà dans cette position et fait apparaître ses textes.
+  // Photo : un voile sable couvre la page, puis la fiche s'ouvre et fait glisser la photo depuis
+  // la place de la carte jusqu'à la galerie, pendant que ses textes apparaissent.
+  // Pièce détourée (SE40) : le fond grandit et l'objet glisse ici, puis la fiche s'ouvre.
   const PT_KEY = 'kus-page-transition';
   const ptEase = 'cubic-bezier(.76, 0, .24, 1)';
+
+  let ptNav = false;                                          // un passage carte -> fiche est en cours
+  let ptNames = [];                                           // noms de view-transition retirés le temps du passage
+  const clearNames = () => {
+    ptNames = [...document.querySelectorAll('[style*="view-transition-name"]')].map(el => [el, el.style.viewTransitionName]);
+    ptNames.forEach(([el]) => { el.style.viewTransitionName = 'none'; });
+  };
 
   const pageTransition = (link, card) => {
     const media = card.querySelector('.card-media');
     const imgBox = card.querySelector('.card-img');
     if (!media || !imgBox) return false;
+
+    ptNav = true;
 
     const cw = document.documentElement.clientWidth;
     const u = Math.min(1, cw / 1450);                         // échelle de l'en-tête
@@ -381,47 +424,103 @@
     from.removeAttribute('class'); from.removeAttribute('loading');
     if (!cutout) Object.assign(from.style, { width: '100%', height: '100%', left: 0, top: 0, objectFit: contain ? 'contain' : 'cover' });
     box.append(from);
-    overlay.append(veil, bg, box);
+    // photo (non détourée) : pas de fond derrière, seule la photo se déplace
+    const photo = media.classList.contains('is-photo');
+    overlay.append(veil, ...(photo ? [] : [bg]), box);
     document.body.appendChild(overlay);
     media.style.visibility = 'hidden';
 
-    const rect = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease', fill: 'forwards' });
-    bg.animate([{ ...rect(mr) }, { ...rect(bgTo), backgroundColor: '#ffffff' }],
+    // Tout est posé d'emblée à sa place finale : seuls transform et clip-path s'animent
+    // (pas de recalcul de mise en page pendant que la fiche se charge).
+    const place = (el, r) => Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const from2 = (a, b) => `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    // la 3D s'arrête dès que le voile couvre la page : toute la puissance va au glissement de la photo
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' })
+      .finished.then(() => root.classList.add('pt-leaving'));
+    // seul le passage carte -> fiche garde la page affichée jusqu'à ce que la fiche soit prête (pageswap)
+    clearNames();
+    place(bg, bgTo);
+    bg.style.transformOrigin = '0 0';
+    bg.animate([{ transform: from2(mr, bgTo) }, { transform: 'none', backgroundColor: '#ffffff' }],
       { duration: 1000, easing: ptEase, fill: 'forwards' });
-    const fw = Math.min(770, galW), fh = Math.min(770, 800 * up);
-    const finalBox = cutout
-      ? { left: stageLeft + (galW - 495 * up) / 2, top, width: 495 * up, height: 749 * up }   // vue détourée de la fiche
-      : contain
-        ? { left: stageLeft + (galW - fw) / 2, top: top + (800 * up - fh) / 2, width: fw, height: fh }
-        : bgTo;
-    const move = box.animate([{ ...rect(ir) }, { ...rect(finalBox) }],
-      { duration: 1100, delay: 120, easing: ptEase, fill: 'forwards' });
-    // détourée : son cadrage rejoint celui de la galerie (mêmes valeurs que la fiche)
-    if (cutout) from.animate([
-      { width: from.style.width, height: from.style.height, left: from.style.left, top: from.style.top },
-      { width: '156.73%', height: '103.47%', left: '-30.91%', top: '-3.47%' }
-    ], { duration: 1100, delay: 120, easing: ptEase, fill: 'forwards' });
 
-    move.finished.then(() => {
+    const go = () => {
       try { sessionStorage.setItem(PT_KEY, '1'); } catch (e) {}
       location.href = link.href;
-    });
+    };
+    if (cutout) {
+      // pièce détourée : l'image entière, à sa taille finale, glisse depuis la carte ; le cadre
+      // (clip-path) passe du cadrage de la carte à celui de la galerie (mêmes valeurs que la fiche)
+      const fb = { left: stageLeft + (galW - 495 * up) / 2, top, width: 495 * up, height: 749 * up };
+      const E = { left: fb.left - .3091 * fb.width, top: fb.top - .0347 * fb.height, width: 1.5673 * fb.width, height: 1.0347 * fb.height };
+      const S = from.getBoundingClientRect();
+      const clip = (R, I) => {
+        const kx = I.width / E.width, ky = I.height / E.height;
+        return `inset(${(R.top - I.top) / ky}px ${E.width - (R.left + R.width - I.left) / kx}px ${E.height - (R.top + R.height - I.top) / ky}px ${(R.left - I.left) / kx}px)`;
+      };
+      box.remove();
+      from.removeAttribute('style');
+      from.className = 'pt-cut';
+      place(from, E);
+      overlay.append(from);
+      from.animate([
+        { transform: from2(S, E), clipPath: clip(ir, S) },
+        { transform: 'none', clipPath: clip(fb, E) }
+      ], { duration: 1100, delay: 120, easing: ptEase, fill: 'both' }).finished.then(go);
+      return true;
+    }
+    // Photo : elle reste à sa place pendant que le voile couvre la page, puis la fiche s'ouvre
+    // et fait tout le glissement elle-même, d'un seul mouvement, pendant que ses textes apparaissent.
+    veil.getAnimations().forEach(a => a.updatePlaybackRate(650 / 380));   // voile plus court : 380 ms
+    try {
+      sessionStorage.setItem(PT_KEY + '-img', JSON.stringify({ l: ir.left, t: ir.top, w: ir.width, h: ir.height,
+        src: src.currentSrc || src.src, nw: src.naturalWidth, nh: src.naturalHeight }));
+    } catch (e) {}
+    go();                    // la fiche se charge pendant le fondu : l'accueil reste affiché jusqu'à ce qu'elle soit prête
     return true;
   };
 
-  document.querySelectorAll('.card a[href]').forEach(link => {
-    link.addEventListener('click', e => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (reduced || innerWidth <= 760) return;              // mobile / animations réduites : navigation directe
-      if (document.querySelector('.pt-overlay')) { e.preventDefault(); return; }
-      if (pageTransition(link, link.closest('.card'))) e.preventDefault();
-    });
+  // Délégation : vaut aussi pour les cartes créées après coup (copies du carrousel, filtres des catégories)
+  document.addEventListener('click', e => {
+    const link = e.target.closest && e.target.closest('.card a[href]');
+    if (!link) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (reduced || innerWidth <= 760) return;                // mobile / animations réduites : navigation directe
+    if (document.querySelector('.pt-overlay')) { e.preventDefault(); return; }
+    if (pageTransition(link, link.closest('.card'))) e.preventDefault();
+  });
+
+  // Fiche préchargée au survol d'une carte (Chrome, Edge) : elle s'ouvre presque instantanément au clic
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    const rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({ prefetch: [{ where: { selector_matches: '.card a[href]' }, eagerness: 'moderate' }] });
+    document.head.append(rules);
+  } else {
+    // autres navigateurs : préchargement simple au survol
+    const done = new Set();
+    document.addEventListener('pointerover', e => {
+      const a = e.target.closest && e.target.closest('.card a[href]');
+      if (!a || done.has(a.href)) return;
+      done.add(a.href);
+      const l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = a.href;
+      document.head.append(l);
+    }, { passive: true });
+  }
+
+  // Changement de page : enchaînement sans écran vide seulement après la transition carte -> fiche
+  addEventListener('pageswap', e => {
+    if (e.viewTransition && !ptNav) e.viewTransition.skipTransition();
   });
 
   // Retour arrière (cache du navigateur) : on nettoie la transition
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
+    root.classList.remove('pt-leaving');
+    ptNav = false;
+    ptNames.forEach(([el, v]) => { el.style.viewTransitionName = v; });
+    ptNames = [];
     document.querySelectorAll('.pt-overlay').forEach(o => o.remove());
     document.querySelectorAll('.card-media').forEach(m => { m.style.visibility = ''; });
   });
@@ -430,6 +529,39 @@
   if (root.classList.contains('pt-in')) {
     try { sessionStorage.removeItem(PT_KEY); } catch (e) {}
     document.querySelectorAll('.product-bg, .gallery').forEach(el => el.classList.add('is-in'));
+    // La photo part de la place qu'elle avait sur la carte et glisse jusqu'à la galerie,
+    // en se recadrant progressivement (cadrage de la carte -> cadrage de la galerie).
+    // L'image est posée d'emblée à sa taille finale : seuls transform et clip-path s'animent
+    // (pas de recalcul de mise en page), le mouvement reste fluide pendant le chargement de la fiche.
+    let s = null;
+    try { s = JSON.parse(sessionStorage.getItem(PT_KEY + '-img')); sessionStorage.removeItem(PT_KEY + '-img'); } catch (e) {}
+    const gal = document.querySelector('.gallery');
+    if (s && gal && s.src && !reduced) {
+      const to = gal.getBoundingClientRect();
+      // image entière (proportions d'origine) à la taille qui couvre la galerie : à l'arrivée,
+      // le découpage montre exactement le cadrage de la galerie ; au départ, exactement celui de la carte
+      const ratio = s.nw && s.nh ? s.nw / s.nh : to.width / to.height;
+      const c = Math.max(to.width / ratio, to.height);       // hauteur de l'image entière en « cover »
+      const Wn = c * ratio, Hn = c;
+      const L = to.left - (Wn - to.width) / 2, T = to.top - (Hn - to.height) / 2;
+      const k = Math.max(s.w / Wn, s.h / Hn);                // échelle de départ : l'image couvre la carte
+      const tx = s.l + s.w / 2 - L - Wn * k / 2;
+      const ty = s.t + s.h / 2 - T - Hn * k / 2;
+      const clip = (w, h) => `inset(${Math.max(0, (Hn - h) / 2)}px ${Math.max(0, (Wn - w) / 2)}px)`;
+      const img = new Image();
+      img.className = 'pt-land';
+      img.decoding = 'sync';
+      img.alt = '';
+      img.src = s.src;
+      Object.assign(img.style, { left: L + 'px', top: T + 'px', width: Wn + 'px', height: Hn + 'px' });
+      gal.style.visibility = 'hidden';
+      document.body.append(img);
+      img.animate([
+        { transform: `translate(${tx}px, ${ty}px) scale(${k})`, clipPath: clip(s.w / k, s.h / k) },
+        { transform: 'none', clipPath: clip(to.width, to.height) }
+      ], { duration: 1000, easing: 'cubic-bezier(.5, 0, .15, 1)', fill: 'forwards' })   // départ franc, longue arrivée douce
+        .finished.then(() => { gal.style.visibility = ''; img.remove(); });
+    }
   }
 
   // ---------- Page produit : portrait du designer -> panneau « À propos » ----------
@@ -439,11 +571,17 @@
   const panel = avatar && document.getElementById(avatar.getAttribute('aria-controls'));
   if (avatar && panel) {
     const closeBtn = panel.querySelector('.designer-close');
-    let busy = false;
+    let closing = 0;
 
     const open = () => {
-      if (busy || !panel.hidden) return;
-      busy = true;
+      if (closing) {   // rouvert pendant la fermeture : on repart d'où l'on est
+        clearTimeout(closing); closing = 0;
+        panel.classList.remove('is-closing');
+        panel.classList.add('is-open');
+        avatar.setAttribute('aria-expanded', 'true');
+        return;
+      }
+      if (!panel.hidden) return;
       panel.hidden = false;
       panel.scrollTop = 0;
       document.documentElement.classList.add('panel-open');
@@ -451,23 +589,21 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         panel.classList.add('is-open');
         closeBtn && closeBtn.focus({ preventScroll: true });
-        setTimeout(() => { busy = false; }, reduced ? 0 : 900);
       }));
     };
 
     const close = () => {
-      if (busy || panel.hidden) return;
-      busy = true;
+      if (closing || panel.hidden) return;
       avatar.setAttribute('aria-expanded', 'false');
       panel.classList.add('is-closing');
       panel.classList.remove('is-open');
-      setTimeout(() => {
+      closing = setTimeout(() => {
+        closing = 0;
         panel.hidden = true;
         panel.classList.remove('is-closing');
         document.documentElement.classList.remove('panel-open');
-        busy = false;
         avatar.focus({ preventScroll: true });
-      }, reduced ? 0 : 650);
+      }, reduced ? 0 : 340);
     };
 
     avatar.addEventListener('click', open);
@@ -489,7 +625,7 @@
       const startY = scrollY;
       const dist = targetY - startY;
       if (Math.abs(dist) < 2) return;
-      const duration = Math.min(1700, Math.max(900, Math.abs(dist) * 0.9));
+      const duration = Math.min(800, Math.max(500, Math.abs(dist) * 0.35));   // court : on suit, on n'attend pas
       const t0 = performance.now();
       const step = now => {
         const t = Math.min((now - t0) / duration, 1);
@@ -597,7 +733,7 @@
               <div class="cart-qty" role="group" aria-label="Quantité">
                 <button type="button" data-step="-1" aria-label="Retirer un"${i.qty <= 1 ? ' disabled' : ''}><span class="qty-minus"></span></button>
                 <output>${i.qty}</output>
-                <button type="button" data-step="1" aria-label="Ajouter un"${i.stock != null && i.qty >= i.stock ? ' disabled' : ''}><img src="assets/plus-small.svg" alt="" width="12" height="13"></button>
+                <button type="button" data-step="1" aria-label="Ajouter un"${i.stock != null && i.qty >= i.stock ? ' disabled' : ''}><img src="${window.KUS_BASE || ''}assets/plus-small.svg" alt="" width="12" height="13"></button>
               </div>
               <p class="cart-price">${fmt(i.price * i.qty)}</p>
             </div>
@@ -608,7 +744,9 @@
     };
 
     let lastFocus = null;
+    let closing = 0;
     const open = () => {
+      if (closing) { clearTimeout(closing); closing = 0; drawer.classList.add('is-open'); buttons.forEach(b => b.setAttribute('aria-expanded', 'true')); return; }
       if (!drawer.hidden) return;
       lastFocus = document.activeElement;
       drawer.hidden = false;
@@ -620,14 +758,15 @@
       }));
     };
     const close = () => {
-      if (drawer.hidden) return;
+      if (drawer.hidden || closing) return;
       drawer.classList.remove('is-open');
       buttons.forEach(b => b.setAttribute('aria-expanded', 'false'));
-      setTimeout(() => {
+      closing = setTimeout(() => {
+        closing = 0;
         drawer.hidden = true;
         if (!document.querySelector('.designer-panel:not([hidden])')) document.documentElement.classList.remove('panel-open');
         lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
-      }, reduced ? 0 : 700);
+      }, reduced ? 0 : 320);
     };
 
     const add = (product, qty) => {
@@ -645,8 +784,30 @@
       const qty = Math.max(1, parseInt(qtyOut && qtyOut.textContent, 10) || 1);
       const st = d.stock !== undefined ? Math.max(0, parseInt(d.stock, 10) || 0) : Infinity;
       if (st === 0) return;
-      add({ id: d.id, name: d.name, sku: d.sku, price: Number(d.price), image: d.image, stock: st }, qty);
+      add({ id: d.id, wc: d.wc, name: d.name, sku: d.sku, price: Number(d.price), image: d.image, stock: st }, qty);
     }));
+
+    // « Commander » : sous WordPress, le contenu du tiroir est envoyé au panier WooCommerce,
+    // puis on passe à la page de paiement (window.KUS_WC fourni par le thème)
+    drawer.querySelector('.cart-checkout').addEventListener('click', () => {
+      const W = window.KUS_WC;
+      if (!W || !items.length) return;
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = W.action;
+      form.hidden = true;
+      items.filter(i => i.wc).forEach(i => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'kus_items[' + i.wc + ']';
+        input.value = i.qty;
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
+    });
+    // Commande terminée (page de confirmation WooCommerce) : on vide le tiroir
+    if (window.KUS_WC && window.KUS_WC.done) { items = []; save(items); }
 
     buttons.forEach(b => b.addEventListener('click', open));
     drawer.addEventListener('click', e => {
@@ -655,8 +816,16 @@
       if (!li) return;
       const item = items.find(i => i.id === li.dataset.id);
       if (e.target.closest('.cart-remove')) {
+        // la ligne s'efface puis se referme : les articles suivants remontent en douceur, sans saut
+        const done = () => { items = items.filter(i => i !== item); save(items); render(); };
+        if (reduced) return done();
         li.classList.add('is-leaving');
-        setTimeout(() => { items = items.filter(i => i !== item); save(items); render(); }, reduced ? 0 : 400);
+        const cs = getComputedStyle(li);
+        li.style.overflow = 'hidden';
+        li.animate([
+          { height: li.offsetHeight + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom },
+          { height: '0px', paddingTop: '0px', paddingBottom: '0px', borderBottomWidth: '0px' }
+        ], { duration: 300, delay: 150, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' }).finished.then(done);
         return;
       }
       const step = e.target.closest('[data-step]');
@@ -1141,7 +1310,14 @@
 
 /* ---------- Nav : champ de recherche ----------
    Pas encore de moteur de recherche : l'envoi ne recharge pas la page. */
-document.querySelectorAll('.nav-search').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
+// Recherche du menu : ouvre la page catégorie en mode recherche (categorie.js lit ?q=…)
+document.querySelectorAll('.nav-search').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault();
+  const q = (f.querySelector('input[name="q"]').value || '').trim();
+  if (!q) return;
+  const base = (window.KUS && window.KUS.link && window.KUS.link.cat) || (window.KUS_LINKS || {}).cat || 'categorie.html';
+  location.href = base + (base.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(q);
+}));
 
 /* ---------- Nav : soulignement glissant ----------
    Un seul trait sous les rubriques : il repose sous la page en cours, glisse jusqu'à la
@@ -1161,8 +1337,8 @@ document.querySelectorAll('.nav-search').forEach(f => f.addEventListener('submit
     if (!li) { ink.classList.remove('is-on'); return; }
     const t = rectOf(labelOf(li)), base = list.getBoundingClientRect();
     if (instant) ink.classList.add('no-anim');
-    ink.style.width = t.width + 'px';
-    ink.style.transform = `translate(${t.left - base.left}px, ${t.bottom - base.top + 3}px)`;
+    // largeur portée par scaleX (le trait fait 1 px) : seul transform s'anime, aucune mise en page
+    ink.style.transform = `translate(${t.left - base.left}px, ${t.bottom - base.top + 3}px) scaleX(${t.width})`;
     ink.classList.add('is-on');
     if (instant) { ink.getBoundingClientRect(); ink.classList.remove('no-anim'); }
   };

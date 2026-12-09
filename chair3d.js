@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';   // modèles compressés par gltfpack
+// Préfixe des fichiers (vide en statique ; dossier du thème sous WordPress)
+const KUS_A = window.KUS_BASE || '';
 
 // Fichiers partagés entre les scènes (HDRI, Wassily, échecs…) : téléchargés une seule fois
 THREE.Cache.enabled = true;
@@ -17,16 +19,16 @@ const holder = document.querySelector('.hero .chair');
 // - « Mid Century Lounge Chair » par Kuutti Siitonen, Poly Haven (CC0)
 // - « Chess game Bauhaus Schachfiguren » par UnitStudio, CGTrader (Royalty Free, no AI)
 const MODELS = [
-  { url: 'assets/3d/wassily/wassily-chair.pack.glb', leather: true },
+  { url: KUS_A + 'assets/3d/wassily/wassily-chair.pack.glb', leather: true },
   // textures 1k partout : à la taille où le fauteuil est affiché, la 2k ne se voit pas (7 Mo de moins)
-  { url: 'assets/3d/lounge-chair/lounge-chair.pack.glb', leather: true },
+  { url: KUS_A + 'assets/3d/lounge-chair/lounge-chair.pack.glb', leather: true },
   // le plateau est vu un peu plus du dessus pour bien lire les pièces
-  { url: 'assets/3d/chess/bauhaus-chess.fbx', leather: false, tilt: 0.42, fit: 1.25 },
+  { url: KUS_A + 'assets/3d/chess/bauhaus-chess.fbx', leather: false, tilt: 0.42, fit: 1.25 },
   // figurine en pierre (fournie par le client ; textures ramenées en 2048 px)
-  { url: 'assets/3d/figurine/stone-figurine.pack.glb', leather: false }
+  { url: KUS_A + 'assets/3d/figurine/stone-figurine.pack.glb', leather: false }
 ];
 // Éclairage studio réel (HDRI « Studio Small 08 », Poly Haven, CC0)
-const HDRI = 'assets/3d/hdri/studio_small_08_1k.hdr';
+const HDRI = KUS_A + 'assets/3d/hdri/studio_small_08_1k.hdr';
 
 if (holder) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -195,8 +197,8 @@ if (holder) {
     // - pièces et cases noires : bois teinté noir (le veinage reste visible), laqué brillant
     // - ombres portées des pièces sur le plateau
     const texLoader = new THREE.TextureLoader();
-    const woodMap = texLoader.load('assets/3d/chess/Wood_Diffuse.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; });
-    const woodRelief = texLoader.load('assets/3d/chess/Wood_Diffuse.jpg');
+    const woodMap = texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; });
+    const woodRelief = texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg');
     [woodMap, woodRelief].forEach(t => {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -234,7 +236,7 @@ if (holder) {
     // les textures du FBX pointent vers d'anciens chemins réseau : on les redirige vers le dossier du modèle
     fbxManager.setURLModifier(url => {
       const m = url.match(/(Wood_Diffuse|Wood_Reflect)\.jpg$/i);
-      return m ? 'assets/3d/chess/' + m[1] + '.jpg' : url;
+      return m ? KUS_A + 'assets/3d/chess/' + m[1] + '.jpg' : url;
     });
     const fbxLoader = new FBXLoader(fbxManager);
     const load = opt => new Promise((res, rej) => {
@@ -579,7 +581,7 @@ if (holder) {
         maskTex.needsUpdate = true;
         overlayMat.uniforms.uHasMask.value = 1;
       };
-      img.src = word.getAttribute('src') || word.getAttribute('data-src') || 'assets/kus-wordmark.svg';
+      img.src = word.getAttribute('src') || word.getAttribute('data-src') || KUS_A + 'assets/kus-wordmark.svg';
     }
 
     // chaque image : taille lissée, siège dans l'image intermédiaire, puis recomposition à l'écran

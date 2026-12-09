@@ -34,10 +34,12 @@
   const params = new URLSearchParams(location.search);
   // c=tout : « Tous les articles » (pièces disponibles, toutes catégories — grande flèche de l'accueil)
   // c=archives : pièces vendues (menu « Archives »)
-  const ALL = 'tout', ARCH = 'archives';
-  const cat = [ALL, ARCH].includes(params.get('c')) || CATS[params.get('c')] ? params.get('c') : 'assises';
-  const name = cat === ALL ? 'Tous les articles' : cat === ARCH ? 'Archives' : CATS[cat];
-  if (cat === ALL || cat === ARCH) FACETS.unshift({ key: 'categorie', label: 'Catégorie',
+  // q=… : recherche du menu (tout le catalogue, pièces en vente d'abord)
+  const ALL = 'tout', ARCH = 'archives', FIND = 'recherche';
+  const query = (params.get('q') || '').trim();
+  const cat = query ? FIND : [ALL, ARCH].includes(params.get('c')) || CATS[params.get('c')] ? params.get('c') : 'assises';
+  const name = cat === FIND ? '« ' + query + ' »' : cat === ALL ? 'Tous les articles' : cat === ARCH ? 'Archives' : CATS[cat];
+  if (cat === ALL || cat === ARCH || cat === FIND) FACETS.unshift({ key: 'categorie', label: 'Catégorie',
     values: p => [[p.cat, CATS[p.cat]]],
     sort: (a, b) => Object.keys(CATS).indexOf(a[0]) - Object.keys(CATS).indexOf(b[0]) });
   document.title = name + ' — KUS';
@@ -47,7 +49,26 @@
     else a.removeAttribute('aria-current');
   });
 
-  let list = cat === ARCH ? P.filter(p => !p.avail)
+  // Recherche : chaque mot doit se retrouver (sans accents ni casse) dans la fiche ;
+  // nom, designer, type, catégorie, mouvement, matière, année, couleur ou n° passent avant la description
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const search = () => {
+    const words = norm(query).split(/[^a-z0-9]+/).filter(Boolean);
+    if (!words.length) return [];
+    const scored = [];
+    P.forEach(p => {
+      const head = norm([p.name, p.designer, p.type, CATS[p.cat], p.movement, p.material, p.year, p.sku,
+        ...(p.colors || []).map(c => COLORS[c] ? COLORS[c][0] : c)].join(' '));
+      const body = head + ' ' + norm(p.desc);
+      if (!words.every(w => body.includes(w))) return;
+      scored.push([p, (words.every(w => head.includes(w)) ? 0 : 2) + (p.avail ? 0 : 1)]);
+    });
+    return scored.sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  };
+  document.querySelectorAll('.nav-search input[name="q"]').forEach(i => { i.value = query; });
+
+  let list = cat === FIND ? search()
+    : cat === ARCH ? P.filter(p => !p.avail)
     : cat === ALL ? P.filter(p => p.avail) : P.filter(p => p.avail && p.cat === cat);
   if (!list.length && CATS[cat]) list = P.filter(p => p.cat === cat);   // plus rien en vente : ses pièces archivées
 
@@ -57,6 +78,11 @@
     lazy: i > 7 ? undefined : false,
     attrs: ` data-i="${i}" style="view-transition-name:cat-card-${i}"` })).join('');
   const cards = [...grid.children];
+  // Recherche sans résultat : un mot, et un lien vers tout ce qui est en vente
+  if (cat === FIND && !list.length) {
+    const tout = window.KUS.link.cat + (window.KUS.link.cat.includes('?') ? '&' : '?') + 'c=tout';
+    grid.insertAdjacentHTML('afterend', `<p class="cat-empty" role="status">Aucune pièce ne correspond à votre recherche. <a href="${esc(tout)}">Voir tous les articles</a></p>`);
+  }
 
   // ---------- Filtres ----------
   const bar = document.querySelector('.facets');
@@ -115,7 +141,7 @@
   };
 
   const syncUrl = () => {
-    const q = new URLSearchParams({ c: cat });
+    const q = new URLSearchParams(cat === FIND ? { q: query } : { c: cat });
     facets.forEach(f => { if (sel[f.key].size) q.set(f.key, [...sel[f.key]].join(',')); });
     history.replaceState(null, '', '?' + q.toString().replace(/%2C/g, ','));
   };

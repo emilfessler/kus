@@ -4,11 +4,12 @@
    ===================================================================== */
 (() => {
   const K = window.KUS;
-  if (!K || !K.ALL.length) return;
-  const id = new URLSearchParams(location.search).get('p');
+  const draft = window.KUS_EDIT && window.KUS_EDIT.product;   // WordPress, compte autorisé : la pièce en cours d'édition
+  if (!K || (!K.ALL.length && !draft)) return;
+  const id = (window.KUS_ROUTE || {}).p || new URLSearchParams(location.search).get('p');
   // pièce de référence de la maquette : la fiche d'origine (détourage, designer) reste telle quelle
-  if (id === 'egon-eiermann-se40') return;
-  const p = K.byId(id) || K.available.find(x => x.isNew && x.imgs.length) || K.ALL[0];
+  if (id === 'egon-eiermann-se40' && !window.KUS_WP) return;
+  const p = draft || K.byId(id) || K.available.find(x => x.isNew && x.imgs.length) || K.ALL[0];
   const { esc } = K;
   const $ = s => document.querySelector(s);
 
@@ -17,29 +18,41 @@
   // ---------- fil d'Ariane : Catégories • catégorie (ou Archives) • pièce ----------
   const crumbs = $('.product .breadcrumb ol');
   if (crumbs) {
-    const dot = '<img src="assets/dot-small.svg" alt="" width="10" height="10">';
+    const dot = '<img src="' + K.A + 'assets/dot-small.svg" alt="" width="10" height="10">';
     const parent = p.avail
-      ? `<a href="categorie.html?c=${p.cat}">${esc(K.CATS[p.cat])}</a>`
-      : '<a href="categorie.html?c=archives">Archives</a>';
-    crumbs.innerHTML = `<li><a href="index.html#categories">Catégories</a></li>
+      ? `<a href="${K.link.cat}?c=${p.cat}">${esc(K.CATS[p.cat])}</a>`
+      : `<a href="${K.link.cat}?c=archives">Archives</a>`;
+    crumbs.innerHTML = `<li><a href="${K.link.home}#categories">Catégories</a></li>
       <li>${dot}${parent}</li>
-      <li>${dot}<span aria-current="page">${esc(p.name)}</span></li>`;
+      <li>${dot}<span aria-current="page">${esc(K.title(p))}</span></li>`;
   }
 
   // ---------- titre ----------
   const h1 = $('#product-title');
-  if (h1) h1.textContent = p.name;
-  // ---------- designer : portrait rond -> panneau « À propos » (designers.js) ----------
+  if (h1) h1.textContent = K.title(p);
+  // ---------- designer : petit portrait rond + nom sous le titre -> panneau « À propos » (designers.js) ----------
   const who = (window.KUS_DESIGNERS || []).find(x => x.name === p.designer);
   const avatar = $('.designer-avatar'), panel = $('#designer');
-  if (!who) { avatar?.remove(); panel?.remove(); }
+  if (!who) {
+    panel?.remove();
+    // designer sans fiche (maison d'édition…) : son nom seul, sans portrait ni panneau
+    if (avatar && p.designer) {
+      const line = document.createElement('p');
+      line.className = 'designer-avatar is-static';
+      line.dataset.reveal = 'up';
+      line.innerHTML = `<span class="designer-name">${esc(p.designer)}</span>`;
+      avatar.replaceWith(line);
+    } else avatar?.remove();
+  }
   else {
-    const page = 'designer.html?d=' + who.id;
+    const page = K.link.designer + '?d=' + who.id;
     avatar.title = 'À propos de ' + who.name;
     avatar.classList.toggle('is-empty', !who.img);
-    avatar.innerHTML = who.img
-      ? `<img class="avatar-cover" src="${who.img}" alt="Afficher la présentation de ${esc(who.name)}">`
-      : `<span class="avatar-initials" aria-hidden="true">${esc(who.name.split(/\s+/).filter(w => /^\p{L}/u.test(w)).filter((w, i, a) => i === 0 || i === a.length - 1).map(w => w[0]).join(''))}</span><span class="sr-only">Afficher la présentation de ${esc(who.name)}</span>`;
+    const initials = who.name.split(/\s+/).filter(w => /^\p{L}/u.test(w)).filter((w, i, a) => i === 0 || i === a.length - 1).map(w => w[0]).join('');
+    avatar.innerHTML = `<span class="avatar-dot">${who.img
+      ? `<img class="avatar-cover" src="${who.img}" alt="">`
+      : `<span class="avatar-initials" aria-hidden="true">${esc(initials)}</span>`}</span><span class="designer-name">${esc(who.name)}</span>`;
+    avatar.setAttribute('aria-label', 'Afficher la présentation de ' + who.name);
     const dates = who.born ? ` (${who.born}${who.died ? '–' + who.died : ''})` : '';
     panel.querySelector('#designer-title').innerHTML =
       `<span class="line">A propos ${/^[aeiouyéèêàâîôûh]/i.test(who.name) ? 'd’' : 'de '}<a href="${page}">${esc(who.name)}</a></span>`;
@@ -54,6 +67,7 @@
   }
 
   // ---------- galerie : chaque photo remplit tout le cadre (les pièces détourées restent entières sur le blanc) ----------
+  document.body.classList.toggle('is-cut', !!p.cut);
   const gallery = $('.gallery');
   if (gallery) {
     gallery.querySelectorAll('.slide').forEach(s => s.remove());
@@ -64,10 +78,14 @@
       img.src = src;
       img.alt = p.name + (p.imgs.length > 1 ? ` — photo ${i + 1}` : '');
       if (i) img.loading = 'lazy';
-      img.decoding = 'async';
+      img.decoding = i ? 'async' : 'sync';      // 1re photo : affichée dès la première image de la page
       gallery.insertBefore(img, first);
     });
     if (p.imgs.length < 2) gallery.querySelectorAll('.gallery-arrow').forEach(b => b.remove());
+    // vignettes à gauche de la photo (une par photo ; aucune s'il n'y a qu'une photo)
+    const thumbs = $('.gallery-thumbs');
+    if (thumbs) thumbs.innerHTML = p.imgs.length < 2 ? '' : p.imgs.map((src, i) =>
+      `<button type="button" class="thumb${i ? '' : ' is-active'}" data-i="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${src}" alt="" loading="lazy" decoding="async"></button>`).join('');
   }
 
   // ---------- description : le texte complet de la fiche (défile dans son cadre s'il est long) ----------
@@ -86,12 +104,12 @@
       ? `<span class="color-dots">${p.colors.map(c => `<span class="color-dot" style="--dot:${K.COLORS[c][1]}" title="${esc(K.COLORS[c][0])}"></span>`).join('')}<span class="sr-only">${esc(p.colors.map(c => K.COLORS[c][0]).join(', '))}</span></span>`
       : '';
     const rows = [
-      ['Année', p.year], ['Designer', p.designer], ['Matière', p.material], ['Dimension', p.dims],
-      ['Couleur', dots, true], ['Disponibles', '<span data-stock-display></span>', true]
+      ['Année', p.year], ['Designer', p.designer], ['Matière', p.material], ['Dimension', K.dims ? K.dims(p.dims) : p.dims],
+      ['Couleur', dots, true]
     ].filter(r => r[1]);
-    const div = '<img class="divider" src="assets/divider.svg" alt="" width="665" height="1">';
+    const div = '<img class="divider" src="' + K.A + 'assets/divider.svg" alt="" width="665" height="1">';
     specs.innerHTML = rows.map(([k, v, raw]) =>
-      `<div class="spec" data-reveal="up"><dt>${k}</dt><dd${k === 'Dimension' ? ' class="spec-wrap"' : ''}>${raw ? v : esc(v)}</dd></div>`).join(div);
+      `<div class="spec" data-reveal="up"><dt>${k}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join(div);
   }
 
   // ---------- prix et achat (pièce unique : 1 disponible ; pièce vendue : achat désactivé) ----------
@@ -99,7 +117,7 @@
   const buy = $('[data-add-to-cart]');
   if (priceEl) priceEl.textContent = p.avail ? K.price(p.price) : '';
   if (buy) Object.assign(buy.dataset, {
-    stock: p.avail ? '1' : '0', id: p.id, name: p.name, sku: p.sku, price: String(p.price || 0), image: p.imgs[0] || ''
+    stock: p.avail ? String(p.stock || 1) : '0', id: p.id, wc: String(p.wc || ''), name: K.title(p), sku: p.sku, price: String(p.price || 0), image: p.imgs[0] || ''
   });
   if (!p.avail) document.body.classList.add('is-sold');
 

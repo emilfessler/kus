@@ -10,6 +10,8 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';   // modèles compressés par gltfpack
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+// Préfixe des fichiers (vide en statique ; dossier du thème sous WordPress)
+const KUS_A = window.KUS_BASE || '';
 
 // Fichiers partagés entre les scènes (HDRI, Wassily, échecs…) : téléchargés une seule fois
 THREE.Cache.enabled = true;
@@ -22,14 +24,14 @@ const near = el => new Promise(res => {
 
 const cats = document.querySelector('.cats');
 const holder = cats && cats.querySelector('.vase');
-const HDRI = 'assets/3d/hdri/studio_small_08_1k.hdr';
+const HDRI = KUS_A + 'assets/3d/hdri/studio_small_08_1k.hdr';
 const DEFAULT_KEY = 'textiles';   // pré-survolé à l'arrivée : chargé en premier
 // roll : inclinaison de l'axe (comme la photo du vase) ; tilt : vu un peu du dessus (plateau)
 // fill : part de la hauteur du cadre ; matte : céramique mate
 const MODELS = {
-  art:     { url: 'assets/3d/vase/ceramic-vase.pack.glb', roll: 0.32, fill: 0.62, matte: true },
-  assises: { url: 'assets/3d/wassily/wassily-chair.pack.glb', fill: 0.5, yaw: -0.6 },
-  objets:  { url: 'assets/3d/chess/bauhaus-chess.fbx', tilt: 0.42, fill: 0.42, fbx: true },
+  art:     { url: KUS_A + 'assets/3d/vase/ceramic-vase.pack.glb', roll: 0.32, fill: 0.62, matte: true },
+  assises: { url: KUS_A + 'assets/3d/wassily/wassily-chair.pack.glb', fill: 0.5, yaw: -0.6 },
+  objets:  { url: KUS_A + 'assets/3d/chess/bauhaus-chess.fbx', tilt: 0.42, fill: 0.42, fbx: true },
   rangements: { proc: true, tilt: 0.16, fill: 0.36, yaw: -0.5 },   // buffet Bauhaus construit en code (makeCabinet)
   luminaires: { proc: 'lamp', tilt: 0.1, roll: 6 * Math.PI / 180, fill: 0.5 },   // inclinée de 6°
   // lampe Bauhaus construite en code (makeLamp), chaînette simulée
@@ -89,8 +91,8 @@ if (holder && getComputedStyle(holder).display !== 'none') {   // masqué sur mo
     // ---------- chargement ----------
     // Jeu d'échecs (FBX) : matériaux physiques (bois clair verni, bois noir laqué)
     const texLoader = new THREE.TextureLoader();
-    const woodMap = texLoader.load('assets/3d/chess/Wood_Diffuse.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; });
-    const woodRelief = texLoader.load('assets/3d/chess/Wood_Diffuse.jpg');
+    const woodMap = texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; });
+    const woodRelief = texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg');
     [woodMap, woodRelief].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); });
     const toStandard = root => root.traverse(o => {
       if (!o.isMesh) return;
@@ -111,7 +113,7 @@ if (holder && getComputedStyle(holder).display !== 'none') {   // masqué sur mo
     const fbxManager = new THREE.LoadingManager();
     fbxManager.setURLModifier(url => {
       const m = url.match(/(Wood_Diffuse|Wood_Reflect)\.jpg$/i);
-      return m ? 'assets/3d/chess/' + m[1] + '.jpg' : url;
+      return m ? KUS_A + 'assets/3d/chess/' + m[1] + '.jpg' : url;
     });
     const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), fbxLoader = new FBXLoader(fbxManager);
 
@@ -271,7 +273,7 @@ if (holder && getComputedStyle(holder).display !== 'none') {   // masqué sur mo
       geo.setIndex(new THREE.BufferAttribute(index, 1));
       // Laine bouclée « Wool Boucle » (Poly Haven, CC0) : couleur, relief des boucles (normales),
       // occlusion / rugosité (carte ARM). Échantillon de 31,5 × 39 cm répété sur le drap.
-      const WB = 'assets/3d/textures/wool_boucle/wool_boucle_';
+      const WB = KUS_A + 'assets/3d/textures/wool_boucle/wool_boucle_';
       const wbTex = (name, srgb) => {
         const t = texLoader.load(WB + name + '_1k_web.jpg');   // version allégée (1,2 Mo au lieu de 4)
         if (srgb) t.colorSpace = THREE.SRGBColorSpace;

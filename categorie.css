@@ -18,11 +18,11 @@
   justify-content: space-between;
   gap: 2em;
   margin-top: calc(44 * var(--u0));
-  font-size: max(18px, calc(24 * var(--u0)));
+  font-size: var(--fs-accent-l);
   color: var(--ink);
 }
 .cat-page-head h1 {
-  font-size: max(40px, calc(60 * var(--u0)));
+  font-size: var(--fs-display);
   font-weight: 300;
   line-height: 1;
   color: var(--green);
@@ -115,7 +115,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: max(14px, calc(18 * var(--u0)));
+  font-size: var(--fs-text-l);
 }
 .facet-opt {
   display: inline-flex;
@@ -148,7 +148,7 @@
   gap: .7em;
   padding: .45em .55em .45em .85em;
   border: 1px solid var(--green);
-  font-size: max(12px, calc(14 * var(--u0)));
+  font-size: var(--fs-ui);
   color: var(--green);
   cursor: pointer;
   transition: background-color .25s, color .25s;
@@ -196,7 +196,13 @@
 }
 @media (max-width: 760px) {
   /* cartes sur deux colonnes étroites : les infos passent l'une sous l'autre */
-  .cat-grid .card-meta { font-size: 12px; gap: 8px; }
+  .cat-grid .card-meta { font-size: var(--fs-caption); gap: 8px; }
   .cat-grid .card-meta p { flex-direction: column; gap: 3px; white-space: normal; }
   .cat-grid .card-meta strong { line-height: 1.25; }
 }
+
+/* Recherche sans résultat */
+.cat-empty { margin: 48px 0 96px; font-size: var(--fs-text-l); color: var(--ink); }
+.cat-empty a { color: var(--green); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.cat-empty a:hover { text-decoration-color: transparent; }
+@media (max-width: 760px) { .cat-empty { margin: 32px 0 64px; } }

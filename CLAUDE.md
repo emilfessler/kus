@@ -19,3 +19,7 @@ L'utilisateur écrit en français ; répondre en français.
   `tools/kus_build.py` (`NAME_FIX`, `PRODUCT_FIX`) ou `tools/kus_designers_build.py` (`BRANDS`, `WRONG`, `NO_PHOTO`, `CROP`).
 - Requêtes vers Wikimedia : User-Agent générique `KUS-site-builder/1.0 (static site prototype)`, jamais d'adresse e-mail.
 - Vérifier en local avec `python -m http.server 5181`.
+
+## WordPress (Infomaniak, WooCommerce + Stripe)
+- Thème dans `wordpress/theme/` ; `python3 wordpress/build.py` assemble `dist/kus.zip` (site copié dans `site/`). Doc : `wordpress/README.md`.
+- Le JS doit rester compatible statique ET WordPress : liens via `KUS.link`, fichiers via `KUS_BASE`/`KUS.A`, jamais de `'assets/…'` ou `'xxx.html'` en dur.

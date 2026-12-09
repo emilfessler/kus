@@ -13,10 +13,24 @@
   --vw: calc(100vw - var(--sbw, 0px));
   --u: min(1px, calc(var(--vw) / 1450));
   --mono: "DM Mono", ui-monospace, monospace;
+  /* ---------- Échelle typographique : 7 niveaux (valeurs de la maquette 1450 px, plancher lisible) ----------
+     Aucune autre taille dans les feuilles de style ; seules exceptions : pastilles (panier 10 px,
+     initiales 8 px), texte des dessins SVG, chiffres du hero ajustés à la largeur sur mobile. */
+  --fs-caption:  max(12px, calc(13 * var(--u)));   /* légende : SKU, dates, crédits, bas de page */
+  --fs-ui:       max(12px, calc(14 * var(--u)));   /* interface : nav, fil d'Ariane, libellés, intitulés */
+  --fs-text:     max(14px, calc(16 * var(--u)));   /* texte courant */
+  --fs-text-l:   max(15px, calc(18 * var(--u)));   /* texte large : description, champs, quantité */
+  --fs-accent:   max(17px, calc(20 * var(--u)));   /* accent : boutons, titre du panier */
+  --fs-accent-l: max(18px, calc(24 * var(--u)));   /* accent large : sous-titres, grand bouton */
+  --fs-title-s:  max(22px, calc(30 * var(--u)));   /* titre : prix, en-têtes de section */
+  --fs-title:    max(26px, calc(40 * var(--u)));   /* titre : titres de page */
+  --fs-display:  max(34px, calc(60 * var(--u)));   /* affichage : catégories, grands titres */
+  --fs-display-l: calc(86 * var(--u));             /* affichage large : chiffres de l'accueil */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--sand); }
+.pt-leaving canvas { display: none; }
 body {
   margin: 0;
   background: var(--sand);
@@ -57,7 +71,7 @@ img.cover { object-fit: cover; }
 img.fill { object-fit: fill; }
 
 .body-text {
-  font-size: max(13px, calc(20 * var(--u)));
+  font-size: var(--fs-text-l);
   line-height: normal;
   color: var(--ink);
 }
@@ -79,7 +93,7 @@ img.fill { object-fit: fill; }
   padding: 0 calc(24 * var(--u));
   background: none;                                /* ni fond ni filet : la nav se pose sur la page */
   z-index: 3;
-  font-size: max(12px, calc(14 * var(--u)));       /* un cran au-dessus de la maquette (12) */
+  font-size: var(--fs-ui);       /* un cran au-dessus de la maquette (12) */
   letter-spacing: .01em;
   color: var(--green);
 }
@@ -215,13 +229,13 @@ img.fill { object-fit: fill; }
 .scroll-down:hover { transform: translateY(6px); }
 .stats { color: var(--green); }
 .stat-label {
-  font-size: max(12px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
 }
 .stat-num {
-  font-size: calc(85.714 * var(--u));
+  font-size: var(--fs-display-l);
   font-weight: 300;
   line-height: calc(60 * var(--u));
   white-space: nowrap;
@@ -266,7 +280,7 @@ img.fill { object-fit: fill; }
   height: calc(39 * var(--u));
 }
 .news-head h2 {
-  font-size: max(20px, calc(30 * var(--u)));
+  font-size: var(--fs-title-s);
   white-space: nowrap;
 }
 .news-controls { display: flex; align-items: center; gap: calc(40 * var(--u)); flex: 1; }
@@ -301,6 +315,9 @@ img.fill { object-fit: fill; }
   background: var(--bg);
   overflow: hidden;
 }
+/* Photo non détourée : pas d'aplat de couleur, la photo arrive avec le volet de la carte (sans rebond) */
+.card-media.is-photo { background: transparent; }
+.js [data-reveal="card"]:not(.is-in) .card-media.is-photo .card-img { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
 /* Image dimensionnée en % de la carte (tailles Figma) et toujours centrée */
 .card-img {
   position: absolute;
@@ -317,7 +334,7 @@ img.fill { object-fit: fill; }
   display: grid;
   gap: calc(7 * var(--u));
   color: var(--green);
-  font-size: max(12px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   line-height: 1;
 }
 .card-meta p { display: flex; justify-content: space-between; gap: 1ch; white-space: nowrap; }
@@ -326,7 +343,7 @@ img.fill { object-fit: fill; }
 /* ---------- Catégories ---------- */
 .cats-circle { left: 50%; transform: translateX(-50%); }
 .cat {
-  font-size: calc(60 * var(--u));
+  font-size: var(--fs-display);
   font-weight: 300;
   line-height: normal;
   color: var(--green);
@@ -356,18 +373,28 @@ img.fill { object-fit: fill; }
 /* ---------- À propos ---------- */
 .about { overflow-x: clip; }
 .about-tint { background: var(--green); mix-blend-mode: hard-light; }
-.about-text { display: grid; gap: 1.2em; height: auto; }
+.about-circle { border-radius: 50%; }
+.about-bottom { object-position: bottom; }
+.about-text { display: grid; gap: 1.2em; height: auto; font-size: var(--fs-text); }   /* maquette 50:195 : 16 px */
 
 /* ---------- Mobile ---------- */
 @media (max-width: 760px) {
-  :root { --u: calc(100vw / 760); }
+  :root {
+    --u: calc(100vw / 760);
+    /* mobile : mêmes niveaux, en tailles fixes */
+    --fs-caption: 12px; --fs-ui: 13px; --fs-text: 15px; --fs-text-l: 16px;
+    --fs-accent: 18px; --fs-accent-l: 20px; --fs-title-s: 24px; --fs-title: 28px;
+    --fs-display: 34px; --fs-display-l: 48px;
+  }
+  /* champs de saisie : 16 px au moins, sinon l'iPhone zoome la page dès qu'on les touche */
+  input, textarea, select { font-size: max(16px, 1em) !important; }
 
   .hero { height: auto; padding: 16px 16px 24px; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; }
   .hero .abs { position: relative; left: auto; top: auto; }
   .logo { width: 32px; height: 36px; }
   .social { width: 22px; height: 22px; }
   .main-nav { position: static; transform: none; width: auto; height: auto; grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; gap: 8px 16px; padding: 6px 12px 10px; }
-  .main-nav ul { justify-content: flex-start; gap: 6px 12px; font-size: 12px; flex-wrap: wrap; }
+  .main-nav ul { justify-content: flex-start; gap: 6px 12px; font-size: var(--fs-ui); flex-wrap: wrap; }
   .nav-search { width: 100%; height: 36px; padding: 0 12px; gap: 10px; }
   .wordmark { grid-column: 1 / -1; width: 100%; height: auto; margin-top: 28px; }
   .wordmark img { height: auto; }
@@ -380,8 +407,8 @@ img.fill { object-fit: fill; }
   .stats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 32px; }
   .stats .abs { width: auto; height: auto; }
   .stats img.abs { width: 10px; height: 10px; }
-  .stat-label { flex-basis: 100%; font-size: 12px; }
-  .stat-num { font-size: 48px; line-height: 1; }
+  .stat-label { flex-basis: 100%; font-size: var(--fs-caption); }
+  .stat-num { font-size: var(--fs-display-l); line-height: 1; }
 
   .intro { height: auto; display: flex; flex-direction: column; padding: 0 0 40px; }
   .intro .abs { position: relative; left: auto; top: auto; }
@@ -390,26 +417,26 @@ img.fill { object-fit: fill; }
   .intro-img > img { object-fit: contain; }
   .ring { width: 200px; height: 200px; margin: 40px auto 0; }
   .ring-logo { width: 92px; height: 102px; align-self: center; margin-top: -151px; margin-bottom: 49px; }
-  .intro-text { width: auto; padding: 32px 16px 0; font-size: 15px; }
+  .intro-text { width: auto; padding: 32px 16px 0; font-size: var(--fs-text); }
 
   .news { padding: 24px 0 48px; }
   .news-head { padding-inline: 16px; height: auto; gap: 24px; }
   .track { padding-inline: 16px; scroll-padding-inline: 16px; gap: 12px; margin-top: 24px; }
   .card { flex-basis: 72vw; }
-  .card-meta { margin-top: 10px; gap: 6px; font-size: 13px; }
+  .card-meta { margin-top: 10px; gap: 6px; font-size: var(--fs-ui); }
 
   .cats { height: auto; padding: 32px 16px 48px; display: flex; flex-direction: column; }
   .cats .abs, .cat-list .abs { position: relative; left: auto; top: auto; }
   .cats-circle, .vase { display: none; }
   .cat-list { display: grid; }
-  .cat { display: block; font-size: 34px; padding: 10px 0; border-bottom: 1px solid rgba(48,69,51,.25); }
-  .cats-text { width: auto; margin-top: 28px; font-size: 15px; }
+  .cat { display: block; font-size: var(--fs-display); padding: 10px 0; border-bottom: 1px solid rgba(48,69,51,.25); }
+  .cats-text { width: auto; margin-top: 28px; font-size: var(--fs-text); }
   .big-arrow { align-self: flex-end; width: 44px; height: 52px; margin-top: 16px; }
 
   .about { height: auto; padding-bottom: 64px; }
-  .collage { position: relative; height: calc(954 * 100vw / 700); transform-origin: top left; }
-  .collage .abs { --u: calc(100vw / 700); left: calc((var(--x) + 31) * var(--u)); }
-  .about-text { position: relative; left: auto; top: auto; width: auto; padding: 32px 16px 0; font-size: 15px; }
+  .collage { position: relative; height: calc(695 * 100vw / 715); transform-origin: top left; }
+  .collage .abs { --u: calc(100vw / 715); left: calc(var(--x) * var(--u)); top: calc((var(--y) - 120) * var(--u)); }
+  .about-text { position: relative; left: auto; top: auto; width: auto; padding: 32px 16px 0; font-size: var(--fs-text); }
 }
 
 /* =====================================================================
@@ -424,6 +451,7 @@ img.fill { object-fit: fill; }
 }
 
 .loader { display: none; }
+.no-intro .loader { display: none !important; }
 .js:not(.logo-landed) .hero .logo { visibility: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -564,9 +592,19 @@ img.fill { object-fit: fill; }
 /* ---------- Transition carte -> page produit ---------- */
 .pt-overlay { position: fixed; inset: 0; z-index: 200; pointer-events: auto; }
 .pt-veil { position: absolute; inset: 0; background: var(--sand); opacity: 0; }
-.pt-bg, .pt-img { position: absolute; will-change: left, top, width, height; }
+.pt-bg, .pt-img { position: absolute; }
+.pt-bg { will-change: transform; }
+.pt-cut { position: absolute; max-width: none; transform-origin: 0 0; will-change: transform, clip-path; }
 .pt-img { overflow: hidden; }
 .pt-img img { position: absolute; max-width: none; }
+/* Arrivée sur la fiche depuis une carte : apparitions sobres et uniformes (fondu + légère montée),
+   l'en-tête apparaît sur place ; la photo, elle, glisse (main.js) */
+.js.pt-in [data-reveal]:not([data-reveal="card"]):not(.is-in) { opacity: 0; translate: 0 14px; scale: 1; rotate: 0deg; clip-path: none; }
+.js.pt-in .site-header [data-reveal]:not(.is-in) { translate: none; }
+.js.pt-in [data-reveal]:not([data-reveal="card"]) {
+  transition: opacity .8s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms), translate 1s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms), color .2s, transform .25s;
+}
+.pt-land { position: fixed; z-index: 200; pointer-events: none; object-fit: cover; transform-origin: 0 0; will-change: transform, clip-path; max-width: none; }
 
 /* =====================================================================
    BORDS DE PAGE
@@ -654,7 +692,7 @@ img.fill { object-fit: fill; }
 .stat-num { height: calc(60 * var(--u)); }
 .stat-caption {
   margin-top: calc(14 * var(--u));
-  font-size: max(12px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   line-height: 1;
   color: var(--green);
   white-space: nowrap;
@@ -662,7 +700,7 @@ img.fill { object-fit: fill; }
 @media (max-width: 760px) {
   .stats .stat { display: flex; flex-direction: column; }
   .stat-num { height: auto; }
-  .stat-caption { margin-top: 6px; font-size: 12px; }
+  .stat-caption { margin-top: 6px; font-size: var(--fs-caption); }
 }
 
 /* ---------- Ligne de chiffres : tout à la taille de « DEPUIS 2019 » ---------- */
@@ -674,7 +712,7 @@ img.fill { object-fit: fill; }
   align-items: center;
   flex-wrap: wrap;
   gap: 10px calc(40 * var(--u));
-  font-size: max(12px, calc(16 * var(--u)));
+  font-size: var(--fs-text);
   line-height: 1;
   color: var(--green);
   white-space: nowrap;
@@ -686,7 +724,7 @@ img.fill { object-fit: fill; }
 .stats .stat-num { font-weight: 500; }
 .stat-dot { width: 6px; height: 6px; }
 @media (max-width: 760px) {
-  .stats { position: static; gap: 10px 16px; font-size: 12px; }
+  .stats { position: static; gap: 10px 16px; font-size: var(--fs-caption); }
 }
 
 /* Ligne de chiffres répartie sur toute la largeur du contenu
@@ -761,7 +799,7 @@ img.fill { object-fit: fill; }
   padding: 32px 32px 24px;
   border-bottom: 1px solid rgba(48, 69, 51, .25);
 }
-.cart-head h2 { font-size: 20px; font-weight: 400; }
+.cart-head h2 { font-size: var(--fs-accent); font-weight: 400; }
 .cart-close, .cart-remove { cursor: pointer; color: var(--green); }
 .cart-close .designer-close-x { width: 20px; height: 20px; }
 .cart-close:hover .designer-close-x, .cart-remove:hover .designer-close-x { opacity: .55; }
@@ -779,24 +817,24 @@ img.fill { object-fit: fill; }
 .cart-thumb { width: 84px; height: 104px; background: #fff; overflow: hidden; }
 .cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .cart-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.cart-name { font-size: 15px; font-weight: 500; }
-.cart-sku { font-size: 12px; color: var(--ink); }
+.cart-name { font-size: var(--fs-text); font-weight: 500; }
+.cart-sku { font-size: var(--fs-caption); color: var(--ink); }
 .cart-row { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cart-qty { display: flex; align-items: center; gap: 14px; border: .667px solid #000; padding: 6px 12px; font-size: 14px; }
+.cart-qty { display: flex; align-items: center; gap: 14px; border: .667px solid #000; padding: 6px 12px; font-size: var(--fs-ui); }
 .cart-qty button { display: grid; place-items: center; width: 14px; height: 14px; cursor: pointer; }
 .cart-qty button:hover { opacity: .55; }
 .cart-qty .qty-minus { width: 12px; }
 .cart-qty img { width: 10px; height: 11px; }
-.cart-price { font-size: 14px; white-space: nowrap; }
+.cart-price { font-size: var(--fs-ui); white-space: nowrap; }
 .cart-remove { align-self: start; width: 14px; height: 14px; }
 .cart-remove .designer-close-x { width: 14px; height: 14px; }
 
-.cart-empty { display: none; padding: 32px; font-size: 14px; color: var(--ink); }
+.cart-empty { display: none; padding: 32px; font-size: var(--fs-ui); color: var(--ink); }
 .cart.is-empty .cart-empty { display: block; }
 .cart.is-empty .cart-foot { display: none; }
 
 .cart-foot { padding: 24px 32px 32px; border-top: 1px solid rgba(48, 69, 51, .25); }
-.cart-total { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 20px; }
+.cart-total { display: flex; justify-content: space-between; font-size: var(--fs-text); margin-bottom: 20px; }
 .cart-checkout {
   width: 100%;
   padding: 12px;
@@ -804,7 +842,7 @@ img.fill { object-fit: fill; }
   color: var(--sand);
   border: .667px solid var(--green);
   font-family: var(--mono);
-  font-size: 20px;
+  font-size: var(--fs-accent);
   cursor: pointer;
   transition: background-color .3s, color .3s;
 }
@@ -1202,7 +1240,7 @@ img.fill { object-fit: fill; }
   align-items: start;
 }
 .contact h2 {
-  font-size: max(28px, calc(48 * var(--u)));
+  font-size: var(--fs-title);
   font-weight: 300;
   line-height: 1.08;
   color: var(--green);
@@ -1215,7 +1253,7 @@ img.fill { object-fit: fill; }
 .field { display: grid; gap: 10px; min-width: 0; }
 .field-wide { grid-column: 1 / -1; }
 .field label {
-  font-size: max(12px, calc(15 * var(--u)));
+  font-size: var(--fs-ui);
   color: var(--ink);
   opacity: .75;
 }
@@ -1229,7 +1267,7 @@ img.fill { object-fit: fill; }
   border-radius: 0;
   background: transparent;
   font: inherit;
-  font-size: max(15px, calc(20 * var(--u)));
+  font-size: var(--fs-text-l);
   color: var(--green);
   transition: border-color .3s;
 }
@@ -1246,18 +1284,18 @@ img.fill { object-fit: fill; }
   color: var(--sand);
   border: 1px solid var(--green);
   font-family: inherit;
-  font-size: max(17px, calc(24 * var(--u)));
+  font-size: var(--fs-accent-l);
   cursor: pointer;
   transition: background-color .25s, color .25s;
 }
 .btn-green:hover { background: transparent; color: var(--green); }
-.form-done { font-size: max(14px, calc(18 * var(--u))); color: var(--terracotta); }
+.form-done { font-size: var(--fs-text-l); color: var(--terracotta); }
 
 /* ---------- Pied de page ---------- */
 .site-footer {
   background: var(--green);
   color: var(--sand);
-  font-size: max(13px, calc(15 * var(--u)));
+  font-size: var(--fs-ui);
   line-height: 1.6;
 }
 .footer-inner,
@@ -1310,7 +1348,7 @@ img.fill { object-fit: fill; }
   align-items: center;
   padding: 22px 0 28px;
   border-top: 1px solid rgba(214, 207, 199, .25);
-  font-size: max(12px, calc(13 * var(--u)));
+  font-size: var(--fs-caption);
 }
 .footer-social { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
 .footer-icon {
@@ -1379,8 +1417,8 @@ img.fill { object-fit: fill; }
   }
   .nav-open .main-nav { opacity: 1 !important; visibility: visible; translate: 0 0 !important; transition-delay: 0s !important; }
   .nav-open body { overflow: hidden; }
-  .main-nav > ul { flex-direction: column; align-items: flex-start; gap: 14px !important; font-size: 30px !important; }
-  .main-nav > ul > li > a, .main-nav .sub-toggle { font-size: 30px; font-weight: 300; padding: 0 !important; color: var(--green); }
+  .main-nav > ul { flex-direction: column; align-items: flex-start; gap: 14px !important; font-size: var(--fs-title) !important; }
+  .main-nav > ul > li > a, .main-nav .sub-toggle { font-size: var(--fs-title); font-weight: 300; padding: 0 !important; color: var(--green); }
   .main-nav .sub-caret { display: none; }
   .main-nav .sub {
     position: static !important; opacity: 1 !important; visibility: visible !important; transform: none !important;
@@ -1388,7 +1426,7 @@ img.fill { object-fit: fill; }
     background: none !important; box-shadow: none !important; border: 0 !important;
   }
   .main-nav .sub li { opacity: 1 !important; transform: none !important; }
-  .main-nav .sub a { font-size: 18px; color: var(--ink); padding: 0 !important; }
+  .main-nav .sub a { font-size: var(--fs-accent); color: var(--ink); padding: 0 !important; }
   .nav-ink { display: none !important; }
   .main-nav .nav-search { width: 100% !important; max-width: none; height: 44px; margin-top: auto; }
 
@@ -1404,14 +1442,15 @@ img.fill { object-fit: fill; }
   .about { padding-top: 24px; }
   .collage { height: auto !important; padding: 32px 16px 0; }
   .collage > .abs { display: none; }
+  /* cercle vert et portrait dans les proportions de la maquette (portrait 411.7 × 536.5, cercle 378 × 379) */
   .collage > .abs.about-tint {
     display: block; position: absolute !important;
-    left: 0 !important; top: 0 !important; width: 72% !important; height: calc(100% - 40px) !important;
+    left: calc(16px + .071 * (100vw - 32px)) !important; top: calc(32px + .133 * (100vw - 32px)) !important;
+    width: calc(.845 * (100vw - 32px)) !important; height: auto !important; aspect-ratio: 1;
   }
   .collage > .abs.crop:last-child {
     display: block; position: relative !important; left: auto !important; top: auto !important;
-    width: 100% !important; height: auto !important; aspect-ratio: 729 / 950;   /* cadrage Figma 36:200, photo non déformée */
-    margin-left: calc(-7.3% - 4.5px);   /* silhouette centrée sur l'aplat vert (72 % de large) */
+    width: 92% !important; height: auto !important; aspect-ratio: 411.7 / 536.5; margin-left: 8%;
   }
   .about-text { padding-top: 40px; }
 }
@@ -1465,7 +1504,7 @@ img.fill { object-fit: fill; }
 /* ---------- Catégories sur téléphone : forme 3D dans un rond blanc, à droite du titre actif ---------- */
 @media (max-width: 760px) {
   .cats.is-touch-cats { position: relative; }
-  .cats.is-touch-cats .cat { font-size: 28px; font-weight: 300; padding: 16px 0; color: var(--green); transition: opacity .4s; }
+  .cats.is-touch-cats .cat { font-size: var(--fs-title); font-weight: 300; padding: 16px 0; color: var(--green); transition: opacity .4s; }
   .cats.is-touch-cats.has-dot .cat:not(.is-current) { opacity: .35; }
   .cat-m-dot {
     position: absolute; right: 16px; top: var(--dot-y, 50%); z-index: 0;
@@ -1493,3 +1532,178 @@ img.fill { object-fit: fill; }
 .card-meta p > :last-child { flex: none; }
 .card-meta { grid-template-columns: minmax(0, 1fr); }
 .card-meta p { min-width: 0; }
+
+/* =====================================================================
+   RÉACTIVITÉ — retour au clic, survols réservés à la souris, tiroirs plus vifs
+   ===================================================================== */
+:root { --ease-drawer: cubic-bezier(.32, .72, 0, 1); }
+
+/* Le bouton s'enfonce légèrement sous le doigt : l'interface a bien entendu le clic */
+.btn-green { transition: background-color .25s, color .25s, scale .16s var(--ease-out); }
+.cart-checkout { transition: background-color .3s, color .3s, scale .16s var(--ease-out); }
+.cart-qty button, .cart-remove, .cart-close { transition: opacity .2s, scale .16s var(--ease-out); }
+.btn-green:active, .cart-checkout:active { scale: .97; }
+.cart-qty button:active, .cart-remove:active, .cart-close:active { scale: .88; }
+
+/* Panier : tiroir sous 500 ms, sortie plus rapide que l'entrée */
+.cart-panel { transition: translate .3s var(--ease-out); }
+.cart.is-open .cart-panel { transition: translate .45s var(--ease-drawer); }
+.cart-veil { transition: backdrop-filter .3s var(--ease-out), -webkit-backdrop-filter .3s var(--ease-out); }
+.cart.is-open .cart-veil { transition-duration: .5s; }
+.veil-blur { transition: opacity .25s var(--ease-out); }
+.veil-blur.b2, .veil-blur.b3 { transition-delay: 0s; }
+.cart.is-open .veil-blur { transition-duration: .5s; }
+.cart.is-open .veil-blur.b2 { transition-delay: .05s; }
+.cart.is-open .veil-blur.b3 { transition-delay: .1s; }
+@media (prefers-reduced-motion: reduce) {
+  .cart-veil, .cart-panel, .cart.is-open .cart-panel, .veil-blur { transition: none; }
+}
+
+/* Écrans tactiles : un tapotement déclenche le survol, qui resterait « collé ».
+   On neutralise les mouvements de survol (soulèvement, zoom, glissements). */
+@media (hover: none), (pointer: coarse) {
+  .card a:hover .card-media { translate: none; box-shadow: none; }
+  .card a:hover .card-img > img { transform: none; }
+  .scroll-down:hover, .big-arrow:hover { transform: none; }
+  .cats.is-interactive .cat[data-side]:hover:not(.is-current) { translate: none; }
+}
+
+/* Cartes : on les revoit sur chaque page catégorie, l'apparition doit rester courte (≈ 1 s en tout) */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal="card"] .card-media { transition: clip-path .8s var(--ease-io) var(--d, 0ms); }
+  .js [data-reveal="card"].is-in .card-media { transition: clip-path .8s var(--ease-io) var(--d, 0ms); }
+  .js [data-reveal="card"] .card-img {
+    transition:
+      opacity .7s var(--ease-out) calc(var(--d, 0ms) + 200ms),
+      translate .9s var(--ease-out) calc(var(--d, 0ms) + 200ms),
+      scale .9s var(--ease-out) calc(var(--d, 0ms) + 200ms);
+  }
+  .js [data-reveal="card"] .card-meta p {
+    transition:
+      opacity .6s var(--ease-out) calc(var(--d, 0ms) + 350ms),
+      translate .7s var(--ease-out) calc(var(--d, 0ms) + 350ms);
+  }
+  .js [data-reveal="card"] .card-meta p + p { transition-delay: calc(var(--d, 0ms) + 400ms); }
+}
+
+/* Pastille du panier : apparaît d'une taille proche de la sienne, pas de rien */
+.cart-count { scale: .9; transition: opacity .3s var(--ease-out), scale .3s var(--ease-out); }
+.cart-btn.has-items .cart-count { scale: 1; }
+
+/* Menu mobile : ouvert souvent, il répond vite */
+@media (max-width: 760px) {
+  .nav-burger span { transition: translate .25s var(--ease-out), rotate .25s var(--ease-out); }
+  .hero .main-nav, .site-header .main-nav {
+    transition: opacity .25s var(--ease-out), translate .3s var(--ease-out), visibility 0s linear .3s !important;
+  }
+  .nav-open .main-nav { transition-delay: 0s !important; }
+}
+
+/* Mouvement réduit : plus de déplacements ni de zooms au survol (les changements de couleur restent) */
+@media (prefers-reduced-motion: reduce) {
+  .card a:hover .card-img > img, .scroll-down:hover, .big-arrow:hover { transform: none; }
+  .cats.is-interactive .cat[data-side]:is(:hover, .is-current) { translate: none; }
+  .card-img > img, .scroll-down, .big-arrow, .cart-count { transition: none; }
+}
+
+/* =====================================================================
+   REVUE DU MOUVEMENT — nav, menu, survols, panneau, fiche
+   ===================================================================== */
+:root { --ease-ui: cubic-bezier(.23, 1, .32, 1); }
+
+/* Soulignement de la nav : trait de 1 px étiré par scaleX (piloté en JS), rapide comme un survol */
+.nav-ink { width: 1px; transform-origin: 0 0; transition: transform .2s var(--ease-ui), opacity .2s; }
+
+/* Menu « Catégories » : un menu déroulant répond en 200 ms, items à peine décalés */
+.main-nav .sub { transition: opacity .2s var(--ease-ui), transform .2s var(--ease-ui), visibility 0s .2s; }
+.main-nav .has-sub.is-open .sub { transition-delay: 0s; }
+.main-nav .sub li { transition: opacity .18s var(--ease-ui), transform .2s var(--ease-ui); }
+.main-nav .has-sub.is-open .sub li:nth-child(2) { transition-delay: .02s; }
+.main-nav .has-sub.is-open .sub li:nth-child(3) { transition-delay: .04s; }
+.main-nav .has-sub.is-open .sub li:nth-child(n+4) { transition-delay: .05s; }
+.main-nav .sub-caret { transition: rotate .2s var(--ease-ui); }
+
+/* Survols fréquents : courts */
+.cats.is-interactive .cat { transition: opacity .6s var(--ease-out), color .3s, translate .25s var(--ease-ui), font-weight .3s; }
+.cats.is-interactive .cat.is-in { transition: opacity .6s var(--ease-out), color .3s, translate .25s var(--ease-ui); }
+.card-img > img { transition: transform .55s var(--ease-ui); }
+.scroll-down, .big-arrow { transition: transform .2s var(--ease-ui); }
+
+/* Apparitions de la fiche produit : on en ouvre plusieurs par visite, le titre et le prix se lisent tout de suite
+   (l'accueil, vitrine, garde ses apparitions longues) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .stage.product [data-reveal]:not([data-reveal="card"]):not(.gallery):not(.product-bg):not(.buy):not(.designer-avatar) {
+    transition:
+      opacity .5s var(--ease-ui) var(--d, 0ms),
+      translate .6s var(--ease-ui) var(--d, 0ms),
+      scale .6s var(--ease-ui) var(--d, 0ms),
+      clip-path .6s var(--ease-io) var(--d, 0ms),
+      color .3s, transform .3s var(--ease-ui);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-ink, .main-nav .sub, .main-nav .sub li, .main-nav .sub-caret { transition: opacity .15s; }
+}
+
+/* À propos : les photos se dévoilent, le cercle vert s'ouvre derrière Heike, puis elle apparaît en montant
+   doucement depuis le pied du collage (le cadre coupe le bas, comme sur la maquette) ; le texte suit pendant les volets.
+   Toute la section entre d'un seul coup (data-reveal-group, main.js). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .about [data-reveal="wipe-up"] { transition: clip-path 1.1s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms); }
+  .js .about [data-reveal="circle"] {
+    transition: opacity .8s var(--ease-out) var(--d, 0ms), scale 1.1s var(--ease-out) var(--d, 0ms);
+    will-change: transform, opacity;
+  }
+  .js .about [data-reveal="circle"].is-settled { will-change: auto; }
+  .js .about [data-reveal="circle"]:not(.is-in) { opacity: 0; scale: .86; }
+  .js [data-reveal="portrait"] > img {
+    transition: opacity .8s var(--ease-out) var(--d, 0ms), translate 1.2s var(--ease-out) var(--d, 0ms);
+  }
+  .js [data-reveal="portrait"]:not(.is-in) > img { opacity: 0; translate: 0 7%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .about [data-reveal] { transition: opacity .2s ease; }
+  .js .about [data-reveal]:not(.is-in) { opacity: 0; }
+}
+
+/* ---------- RESPONSIVE : À propos sur tablette / petit desktop ----------
+   le texte a un plancher de 16 px alors que la scène rétrécit : il débordait sur le formulaire
+   de contact (768 px). Il reprend sa place dans le flux et la section grandit avec lui. */
+@media (min-width: 761px) {
+  .about { height: auto; min-height: calc(var(--h) * var(--u)); padding-bottom: calc(64 * var(--u)); }
+  .about-text { position: relative; left: auto; top: auto; margin-left: calc(var(--x) * var(--u)); padding-top: calc(var(--y) * var(--u)); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .about-text { width: calc(100% - var(--x) * var(--u) - 32px); }
+}
+
+/* ---------- RESPONSIVE : tablette (761–1100 px) ----------
+   la nav (1000 u) devenait trop étroite pour ses libellés (« À propos » passait sur deux lignes)
+   et les icônes du header tombaient à 12 px */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .main-nav { width: calc(83vw - 16px); }
+  .main-nav > ul > li > a, .main-nav .sub-toggle { white-space: nowrap; }
+  .abs.cart-btn, .abs.social { width: max(18px, calc(var(--w) * var(--u))); height: max(18px, calc(var(--h) * var(--u))); }
+}
+
+/* ---------- RESPONSIVE : zones tactiles ----------
+   sur écran tactile, les petites commandes gagnent une zone de frappe invisible d'au moins 44 px
+   (WCAG 2.5.8 / Apple HIG) sans que leur dessin ne change */
+@media (pointer: coarse) {
+  :where(.cart-btn, .social, .icon-btn, .logo, .nav-burger, .footer-social a, .gallery-arrow, .qty-btn)::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%;
+  }
+  :where(.icon-btn, .nav-burger, .footer-social a, .qty-btn):not(.abs) { position: relative; }
+  /* liens texte (pied de page, fil d'Ariane) : marge de frappe verticale neutre pour la mise en page */
+  .footer-nav a, .footer-info a, .breadcrumb a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .breadcrumb a::after { bottom: 9px; }   /* le filet reste collé au texte malgré la marge de frappe */
+  .main-nav > ul > li > a, .main-nav .sub-toggle { padding-block: max(12px, calc(10 * var(--u))); }
+}
+
+/* ---------- RESPONSIVE : grand écran (> 1450 px) ----------
+   le collage À propos est déjà décalé de --bleed vers le bord : ses photos « bleed-left »
+   ne doivent pas l'être une seconde fois (la moitié de chaque photo sortait de l'écran à 1920 px) */
+@media (min-width: 761px) {
+  .about .collage .abs.bleed-left { left: calc(var(--x) * var(--u)); width: calc(var(--w) * var(--u)); }
+}

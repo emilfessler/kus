@@ -53,6 +53,7 @@ wrangler deploy --assets ../kus-deploy --name kus --compatibility-date 2026-11-0
 | `cats3d.js`, `chair3d.js`, `stool3d.js` | objets 3D (three.js) |
 | `assets/p/` | photos produits — `assets/d/` portraits designers |
 | `tools/` | scripts de génération (Python 3 + Pillow) et leurs données |
+| `wordpress/` | thème WordPress + WooCommerce (`python3 wordpress/build.py` → `dist/kus.zip`), voir `wordpress/README.md` |
 
 ## Régénérer les données
 

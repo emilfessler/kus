@@ -1,0 +1,72 @@
+/* Édition sur le site — visible seulement par les comptes autorisés.
+   Couleurs du site, sans dégradé ; les champs gardent la typographie de la fiche. */
+.kus-edit-bar {
+  position: fixed; z-index: 9990; left: 50%; bottom: 18px; translate: -50% 0;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 24px);
+  padding: 8px 10px;
+  background: var(--green, #304533); color: var(--sand, #d6cfc7);
+  font: 13px/1.2 var(--mono, monospace);
+}
+.kus-edit-btn {
+  font: inherit; color: inherit; background: transparent; cursor: pointer;
+  border: .667px solid currentColor; padding: 8px 14px;
+}
+.kus-edit-btn.is-primary { background: var(--sand, #d6cfc7); color: var(--green, #304533); border-color: var(--sand, #d6cfc7); }
+.kus-edit-btn:hover { background: var(--terracotta, #c46640); border-color: var(--terracotta, #c46640); color: #fff; }
+.kus-edit-btn:disabled { opacity: .5; cursor: default; }
+.kus-edit-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; }
+.kus-edit-badge { background: var(--terracotta, #c46640); color: #fff; padding: 4px 8px; }
+.kus-edit-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.kus-edit-check input { accent-color: var(--terracotta, #c46640); }
+.kus-edit-msg { min-width: 1ch; }
+.kus-edit-msg.is-error { color: #ffd2c2; }
+.kus-edit-bar .kus-select { background: transparent; color: inherit; border: .667px solid currentColor; padding: 7px 8px; font: inherit; }
+.kus-edit-bar .kus-select option { color: #393b3a; }
+
+/* Texte modifiable sur place */
+.kus-editable { outline: 1px dashed rgba(57, 59, 58, .35); outline-offset: 4px; cursor: text; min-width: 2ch; }
+.kus-editable:hover { outline-color: var(--terracotta, #c46640); }
+.kus-editable:focus { outline: 1px solid var(--terracotta, #c46640); }
+.kus-editable:empty::before { content: attr(data-placeholder); opacity: .4; }
+.kus-desc-edit { white-space: pre-wrap; overflow: auto; }
+.kus-editing .product .price span { display: inline-block; min-width: 3ch; }
+.kus-editing .buy, .kus-editing .qty { pointer-events: none; opacity: .5; }
+
+/* Catégorie (fil d'Ariane) et champs des caractéristiques */
+.kus-select { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px dashed currentColor; padding: 0 2px; cursor: pointer; }
+.kus-input {
+  font: inherit; color: inherit; background: transparent; text-align: inherit;
+  border: 0; border-bottom: 1px dashed rgba(57, 59, 58, .45); padding: 0 2px; width: 100%; max-width: 360px;
+}
+.kus-input:focus { outline: none; border-bottom: 1px solid var(--terracotta, #c46640); }
+.kus-input::placeholder { opacity: .4; color: inherit; }
+.kus-specs-edit { overflow: auto; }
+.kus-specs-edit dd { text-align: right; }
+.kus-specs-edit dd.kus-editable { outline-offset: 2px; }
+.kus-colors { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.kus-color { width: 20px; height: 20px; border-radius: 50%; background: var(--dot); border: 1px solid rgba(57, 59, 58, .25); opacity: .35; cursor: pointer; padding: 0; }
+.kus-color.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--sand, #d6cfc7), 0 0 0 3px var(--ink, #393b3a); }
+
+/* Photos : vignettes sous la galerie */
+.kus-photos {
+  position: absolute; z-index: 5; left: 0; top: calc(930 * var(--u)); width: calc(715 * var(--u));
+  display: flex; gap: 8px; overflow-x: auto; padding: 6px 6px 6px calc(50 * var(--u));
+}
+.kus-photo { position: relative; flex: 0 0 auto; width: 84px; background: var(--paper, #f7f6f0); border: 1px solid transparent; }
+.kus-photo.is-main { border-color: var(--terracotta, #c46640); }
+.kus-photo-view { display: block; width: 84px; height: 84px; padding: 0; border: 0; background: none; cursor: pointer; }
+.kus-photo-view img { width: 100%; height: 100%; object-fit: cover; }
+.kus-photo-tools { display: flex; justify-content: space-between; background: var(--green, #304533); }
+.kus-photo-tools button { flex: 1; color: var(--sand, #d6cfc7); background: none; border: 0; font: 14px/1.6 var(--mono, monospace); cursor: pointer; }
+.kus-photo-tools button:disabled { opacity: .3; cursor: default; }
+.kus-preview { z-index: 2; background: #fff; object-fit: contain; }
+.kus-photo-add { flex: 0 0 auto; width: 84px; height: 84px; border: 1px dashed var(--ink, #393b3a); background: none; font: 28px var(--mono, monospace); cursor: pointer; }
+.kus-photo-add:hover { border-color: var(--terracotta, #c46640); color: var(--terracotta, #c46640); }
+@media (max-width: 760px) {
+  .kus-photos { position: static; width: auto; padding: 8px 16px; }
+  .kus-edit-bar { bottom: 8px; font-size: 12px; }
+}
+
+/* Médiathèque WordPress ouverte depuis le site : textes réservés aux lecteurs d'écran masqués */
+.screen-reader-text { border: 0; clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute !important; width: 1px; word-wrap: normal !important; }
