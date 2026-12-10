@@ -111,6 +111,23 @@
     desc.innerHTML = paras.map(t => `<span class="desc-p">${esc(t)}</span>`).join('');
     desc.tabIndex = 0;
     desc.setAttribute('aria-label', 'Description');
+    // Mobile : la description est repliée sous un bouton « Description + » (masqué sur ordinateur)
+    if (!desc.previousElementSibling || !desc.previousElementSibling.matches('.desc-toggle')) {
+      desc.id = desc.id || 'product-desc';
+      const tog = document.createElement('button');
+      tog.type = 'button';
+      tog.className = 'desc-toggle';
+      tog.setAttribute('aria-expanded', 'false');
+      tog.setAttribute('aria-controls', desc.id);
+      tog.innerHTML = `<span>Description</span><img src="${K.A}assets/plus-small.svg" alt="" width="12" height="13">`;
+      tog.addEventListener('click', () => {
+        const open = !desc.classList.contains('is-open');
+        desc.classList.toggle('is-open', open);
+        if (open) desc.classList.add('is-in');        // repliée, elle n'a pas pu « apparaître » au défilement
+        tog.setAttribute('aria-expanded', String(open));
+      });
+      desc.before(tog);
+    }
   }
 
   // ---------- caractéristiques : seulement celles qui sont connues ----------

@@ -846,6 +846,35 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
   .product .product-head > .product-desc { order: 9; }
 }
 
+/* Mobile : description repliée sous « Description + » ; le + pivote en × à l'ouverture */
+.desc-toggle { display: none; }
+@media (max-width: 760px) {
+  .product .product-head > .desc-toggle {
+    order: 9;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--green);
+    background: none;
+    color: var(--green);
+    font: inherit;
+    font-size: var(--fs-text);
+    cursor: pointer;
+  }
+  .desc-toggle img { width: 14px; height: 15px; transition: rotate .2s var(--ease-out); }
+  .desc-toggle[aria-expanded="true"] img { rotate: 45deg; }
+  .product .product-head > .product-desc { margin-top: -8px; }
+  .product .product-head > .product-desc:not(.is-open) { display: none; }
+  .product-desc.is-open { transition: opacity .25s var(--ease-out), translate .25s var(--ease-out); }
+  @starting-style { .product-desc.is-open { opacity: 0; translate: 0 -6px; } }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .desc-toggle img, .product-desc.is-open { transition: none; }
+}
+
 /* Tant que produit.js n'a pas remplacé les photos de la maquette par celles de la pièce
    (classe posée dans <head>, retirée par main.js), la galerie ne montre aucune photo :
    sinon la SE40 apparaissait une fraction de seconde à l'arrivée depuis une carte. */
