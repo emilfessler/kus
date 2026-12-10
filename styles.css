@@ -1709,3 +1709,15 @@ img.fill { object-fit: fill; }
   .about .collage .abs.bleed-left { left: calc(var(--x) * var(--u)); width: calc(var(--w) * var(--u)); }
 }
 
+
+/* Nouvelles entrées : le slider va d'un bord à l'autre de l'écran, même au-delà de 1920 px
+   (--bleed-full = vraie marge de l'écran, non plafonnée ; les cartes restent alignées sur le titre) */
+@media (min-width: 761px) {
+  .news { --bleed-full: max(0px, calc((100vw - var(--sbw, 0px) - 1450px) / 2)); }
+  .news .track {
+    margin-inline: calc(-1 * var(--bleed-full));
+    padding-left: calc(var(--bleed-full) + 67 * var(--u));
+    padding-right: calc(var(--bleed-full) + 67 * var(--u));
+    scroll-padding-left: calc(var(--bleed-full) + 67 * var(--u));
+  }
+}
