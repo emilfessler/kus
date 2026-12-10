@@ -635,7 +635,7 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
 
 /* =====================================================================
    Maquette « Mise en page 01 — Photo à gauche » (Figma 48:2)
-   Photo 550 × 759 au centre gauche, vignettes à sa gauche ; colonne de droite (x 800, 554 px) :
+   Photo carrée 664 × 664 à gauche, vignettes en ligne dessous ; colonne de droite (x 800, 554 px) :
    fil d'Ariane, titre, designer, prix, description, caractéristiques, quantité + « Acheter ».
    ===================================================================== */
 /* Vignettes : colonne centrée sur la hauteur de la photo, défile s'il y en a beaucoup */
@@ -852,9 +852,10 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
 .kus-filling .gallery .slide,
 .kus-filling .gallery-thumbs > * { visibility: hidden; }
 
-/* Photos et vignettes carrées (photo 550 × 550, vignettes 1:1) */
-.gallery-thumbs { gap: calc(14 * var(--u)); }
-.thumb { height: auto; aspect-ratio: 1; }
+/* Photo carrée 664 × 664 (x 49 → 713), vignettes carrées en ligne dessous (y 746 → 820, aligné sur « Acheter ») ;
+   au-delà de 8 vignettes, la ligne défile horizontalement */
+.gallery-thumbs { flex-direction: row; justify-content: flex-start; gap: calc(14 * var(--u)); overflow-x: auto; overflow-y: hidden; }
+.thumb { width: auto; height: 100%; aspect-ratio: 1; }
 @media (max-width: 760px) {
   .gallery { aspect-ratio: 1; max-height: none; }
   .thumb { width: 64px; height: 64px; }

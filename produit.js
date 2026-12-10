@@ -89,9 +89,25 @@
   }
 
   // ---------- description : le texte complet de la fiche (défile dans son cadre s'il est long) ----------
+  // Les dimensions ne figurent jamais dans le texte : elles sont dans les caractéristiques (ligne « Dimension »).
+  // Retire « Dimensions : … », les lignes qui suivent un « Dimensions : » seul et les lignes de mesures
+  // (« Hauteur 182 cm, largeur… ») ; les mesures citées dans une phrase restent.
+  const DIM_HEAD = /^(dimensions?|dim\.)\b\s*:?/i;
+  const DIM_LINE = /^(largeur|hauteur|longueur|profondeur|diam[iè]?[eè]tre|ø|l\.|h\.|p\.)\b[^.]{0,140}\d\s*cm/i;
+  const dimText = [];
+  const paras = [];
+  let inDims = false;
+  p.desc.split(/\n\s*\n|\n(?=\S)/).map(t => t.trim()).filter(Boolean).forEach(t => {
+    if (DIM_HEAD.test(t)) { inDims = !/\d/.test(t); dimText.push(t.replace(DIM_HEAD, '').trim()); return; }
+    if (t.length < 200 && (DIM_LINE.test(t) || (inDims && /\d\s*cm\b/i.test(t)))) { dimText.push(t); return; }
+    inDims = false;
+    paras.push(t);
+  });
+  // fiche sans dimensions reconnues : la ligne « Dimension » reprend le texte retiré
+  const dims = p.dims || dimText.filter(t => /\d/.test(t)).join(', ').replace(/[\s.]+$/, '') || null;
+
   const desc = $('.product-desc');
   if (desc) {
-    const paras = p.desc.split(/\n\s*\n|\n(?=\S)/).map(t => t.trim()).filter(Boolean);
     desc.innerHTML = paras.map(t => `<span class="desc-p">${esc(t)}</span>`).join('');
     desc.tabIndex = 0;
     desc.setAttribute('aria-label', 'Description');
@@ -104,7 +120,7 @@
       ? `<span class="color-dots">${p.colors.map(c => `<span class="color-dot" style="--dot:${K.COLORS[c][1]}" title="${esc(K.COLORS[c][0])}"></span>`).join('')}<span class="sr-only">${esc(p.colors.map(c => K.COLORS[c][0]).join(', '))}</span></span>`
       : '';
     const rows = [
-      ['Année', p.year], ['Designer', p.designer], ['Matière', p.material], ['Dimension', K.dims ? K.dims(p.dims) : p.dims],
+      ['Année', p.year], ['Designer', p.designer], ['Matière', p.material], ['Dimension', K.dims ? K.dims(dims) : dims],
       ['Couleur', dots, true]
     ].filter(r => r[1]);
     const div = '<img class="divider" src="' + K.A + 'assets/divider.svg" alt="" aria-hidden="true" width="665" height="1">';

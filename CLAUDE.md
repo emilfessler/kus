@@ -7,6 +7,7 @@ L'utilisateur écrit en français ; répondre en français.
 - Ne jamais inventer de texte d'interface (surtitres, aides, étiquettes) absent de la maquette.
 - Pas de dégradés : couleurs unies uniquement.
 - Ne jamais modifier le logo final.
+- Fiches produit : jamais de dimensions dans le texte descriptif (elles sont dans la ligne « Dimension » des caractéristiques ; filtrées dans `produit.js`).
 - Esprit haut de gamme, sobre, Bauhaus.
 
 ## Technique
