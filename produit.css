@@ -876,6 +876,8 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
   overscroll-behavior: contain;
 }
 .zoom[hidden] { display: none; }
+/* glisser au doigt pour changer de photo (géré en JS) ; le pincement reste au navigateur */
+.zoom { touch-action: pinch-zoom; }
 .zoom-img {
   max-width: 80vw;
   max-height: 80vh;

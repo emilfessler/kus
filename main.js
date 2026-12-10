@@ -363,16 +363,59 @@ document.documentElement.classList.remove('kus-filling');
       });
     };
     // feuilleter dans l'agrandissement : la galerie suit (vignettes, compteur)
-    const step = d => {
+    // fromSwipe : la nouvelle photo arrive du côté d'où vient le doigt, d'un peu plus loin
+    const step = (d, fromSwipe) => {
       (d > 0 ? gallery.querySelector('.gallery-next') : gallery.querySelector('.gallery-prev')).click();
       setImg(activeIdx());
-      if (!reduce.matches) zImg.animate([{ opacity: .4, transform: `translateX(${d * 3}%)` }, { opacity: 1, transform: 'none' }],
-        { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+      if (!reduce.matches) zImg.animate([{ opacity: .4, transform: `translateX(${d * (fromSwipe ? 12 : 3)}%)` }, { opacity: 1, transform: 'none' }],
+        { duration: fromSwipe ? 300 : 260, easing: 'cubic-bezier(.23, 1, .32, 1)' });
     };
+    // Au doigt : la photo suit le doigt ; lâchée assez loin (ou d'un geste vif), on passe à la suivante,
+    // sinon elle revient à sa place. Le pincement pour zoomer reste possible (touch-action: pinch-zoom).
+    let swipe = null, swiped = false;
+    zoom.addEventListener('pointerdown', e => {
+      if (!many || e.pointerType === 'mouse' || swipe || e.target.closest('button')) return;
+      swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false };
+    });
+    zoom.addEventListener('pointermove', e => {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (!swipe.on) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }   // geste vertical : on ne s'en occupe pas
+        swipe.on = true;
+        zoom.setPointerCapture(e.pointerId);
+        zImg.getAnimations().forEach(a => a.cancel());
+      }
+      swipe.dx = dx;
+      zImg.style.transform = `translateX(${dx}px)`;
+      zImg.style.opacity = String(1 - Math.min(Math.abs(dx) / innerWidth, 1) * .5);
+    });
+    const endSwipe = e => {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      const { dx, on, t } = swipe;
+      swipe = null;
+      if (!on) return;
+      swiped = true;                                    // le « clic » qui suit le geste ne ferme pas l'aperçu
+      setTimeout(() => { swiped = false; }, 0);
+      const fast = Math.abs(dx) / (performance.now() - t) > 0.11;
+      const from = zImg.style.transform, op = zImg.style.opacity;
+      zImg.style.transform = zImg.style.opacity = '';
+      if (e.type !== 'pointercancel' && (Math.abs(dx) > innerWidth * 0.18 || (fast && Math.abs(dx) > 30))) {
+        step(dx < 0 ? 1 : -1, true);
+      } else {
+        zImg.animate([{ transform: from, opacity: op }, { transform: 'none', opacity: 1 }],
+          { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+      }
+    };
+    zoom.addEventListener('pointerup', endSwipe);
+    zoom.addEventListener('pointercancel', endSwipe);
+
     gallery.classList.add('is-zoomable');
     gallery.addEventListener('click', e => { if (!e.target.closest('.gallery-arrow')) open(); });
     gallery.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === gallery) { e.preventDefault(); open(); } });
     zoom.addEventListener('click', e => {
+      if (swiped) return;
       const arrow = e.target.closest('.zoom-arrow');
       if (arrow) step(arrow.classList.contains('zoom-next') ? 1 : -1);
       else close();
@@ -802,14 +845,26 @@ document.documentElement.classList.remove('kus-filling');
       list.querySelectorAll('.cart-thumb img').forEach(trim);
     };
 
+    // Panier plein écran (téléphone) : les barres du navigateur (heure en haut, barre d'adresse en bas)
+    // prennent le blanc du panier au lieu du sable de la page
+    const fullCart = matchMedia('(max-width: 460px)');
+    const barColor = on => {
+      let m = document.querySelector('meta[name="theme-color"]');
+      if (on && fullCart.matches) {
+        if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+        m.content = '#ffffff';
+      } else if (m) m.remove();
+    };
+
     let lastFocus = null;
     let closing = 0;
     const open = () => {
-      if (closing) { clearTimeout(closing); closing = 0; drawer.classList.add('is-open'); buttons.forEach(b => b.setAttribute('aria-expanded', 'true')); return; }
+      if (closing) { clearTimeout(closing); closing = 0; document.documentElement.classList.add('cart-open'); barColor(true); drawer.classList.add('is-open'); buttons.forEach(b => b.setAttribute('aria-expanded', 'true')); return; }
       if (!drawer.hidden) return;
       lastFocus = document.activeElement;
       drawer.hidden = false;
-      document.documentElement.classList.add('panel-open');
+      document.documentElement.classList.add('panel-open', 'cart-open');
+      barColor(true);
       buttons.forEach(b => b.setAttribute('aria-expanded', 'true'));
       requestAnimationFrame(() => requestAnimationFrame(() => {
         drawer.classList.add('is-open');
@@ -820,6 +875,8 @@ document.documentElement.classList.remove('kus-filling');
       if (drawer.hidden || closing) return;
       drawer.classList.remove('is-open');
       buttons.forEach(b => b.setAttribute('aria-expanded', 'false'));
+      document.documentElement.classList.remove('cart-open');
+      barColor(false);
       closing = setTimeout(() => {
         closing = 0;
         drawer.hidden = true;

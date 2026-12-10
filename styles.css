@@ -935,6 +935,14 @@ img.fill { object-fit: fill; }
 
 /* Panier sur fond blanc (texte vert, bouton vert) */
 .cart-panel { background: #fff; color: var(--green); }
+/* Téléphone : le blanc du panier continue sous l'heure et sous la barre d'adresse de Safari,
+   et la page derrière passe au blanc tant que le panier est ouvert (même aplat en haut et en bas) */
+@media (max-width: 460px) {
+  .cart-panel::before, .cart-panel::after { content: ""; position: absolute; left: 0; right: 0; height: 50vh; background: #fff; pointer-events: none; }
+  .cart-panel::before { bottom: 100%; }
+  .cart-panel::after { top: 100%; }
+  html.cart-open, html.cart-open body { background: #fff; }
+}
 .cart-head h2, .cart-close, .cart-remove { color: var(--green); }
 .cart-head, .cart-foot { border-color: rgba(48, 69, 51, .2); }
 .cart-item { border-bottom-color: rgba(48, 69, 51, .12); }
