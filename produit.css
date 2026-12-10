@@ -850,7 +850,7 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
 .desc-toggle { display: none; }
 @media (max-width: 760px) {
   .product .product-head > .desc-toggle {
-    order: 9;
+    order: 4;                                   /* juste sous le prix, avant les caractéristiques */
     align-self: stretch;
     display: flex;
     align-items: center;
@@ -866,7 +866,7 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
   }
   .desc-toggle img { width: 14px; height: 15px; transition: rotate .2s var(--ease-out); }
   .desc-toggle[aria-expanded="true"] img { rotate: 45deg; }
-  .product .product-head > .product-desc { margin-top: -8px; }
+  .product .product-head > .product-desc { order: 4; margin-top: -8px; }
   .product .product-head > .product-desc:not(.is-open) { display: none; }
   .product-desc.is-open { transition: opacity .25s var(--ease-out), translate .25s var(--ease-out); }
   @starting-style { .product-desc.is-open { opacity: 0; translate: 0 -6px; } }
