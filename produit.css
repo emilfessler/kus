@@ -851,3 +851,70 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
    sinon la SE40 apparaissait une fraction de seconde à l'arrivée depuis une carte. */
 .kus-filling .gallery .slide,
 .kus-filling .gallery-thumbs > * { visibility: hidden; }
+
+/* Photos et vignettes carrées (photo 550 × 550, vignettes 1:1) */
+.gallery-thumbs { gap: calc(14 * var(--u)); }
+.thumb { height: auto; aspect-ratio: 1; }
+@media (max-width: 760px) {
+  .gallery { aspect-ratio: 1; max-height: none; }
+  .thumb { width: 64px; height: 64px; }
+}
+
+/* ---------- Agrandissement de la photo (clic sur la galerie) ----------
+   La photo occupe au plus 80 % de l'écran, sur fond sable ; fermeture par Échap, la croix ou un clic. */
+.gallery.is-zoomable { cursor: zoom-in; }
+.zoom-open, .zoom-open body { overflow: hidden; }
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  background: rgba(214, 207, 199, .96);
+  cursor: zoom-out;
+  overscroll-behavior: contain;
+}
+.zoom[hidden] { display: none; }
+.zoom-img {
+  max-width: 80vw;
+  max-height: 80vh;
+  max-height: 80dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.zoom-close {
+  position: absolute;
+  top: max(16px, calc(40 * var(--u)));
+  right: max(16px, calc(49 * var(--u)));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--green);
+  cursor: pointer;
+}
+.zoom-close:hover .designer-close-x { opacity: .55; }
+.zoom-arrow {
+  position: absolute;
+  top: 50%;
+  width: max(30px, calc(44 * var(--u)));
+  height: max(36px, calc(53 * var(--u)));
+  translate: 0 -50%;
+  cursor: pointer;
+  transition: opacity .2s, scale .16s var(--ease-out);
+}
+.zoom-arrow img { width: 100%; height: 100%; }
+.zoom-prev { left: max(12px, calc((10vw - max(30px, calc(44 * var(--u)))) / 2)); }
+.zoom-prev img { transform: rotate(180deg); }
+.zoom-next { right: max(12px, calc((10vw - max(30px, calc(44 * var(--u)))) / 2)); }
+.zoom-arrow:active { scale: .92; }
+@media (hover: hover) and (pointer: fine) { .zoom-arrow:hover { opacity: .55; } }
+.zoom :focus-visible { outline: 1px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .zoom-arrow { top: auto; bottom: 24px; translate: none; }
+  .zoom-prev { left: 24px; }
+  .zoom-next { right: 24px; }
+}

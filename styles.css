@@ -9,8 +9,9 @@
   --terracotta: #c46640;
   --beige: #ead9c6;
   --paper: #f7f6f0;
-  /* --vw : largeur réellement disponible (100vw moins la barre de défilement, mesurée en JS) */
-  --vw: calc(100vw - var(--sbw, 0px));
+  /* --vw : largeur réellement disponible (100vw moins la barre de défilement, mesurée en JS),
+     plafonnée à 1920 px : au-delà, toute la page reste centrée sur fond sable et rien ne déborde plus loin */
+  --vw: min(calc(100vw - var(--sbw, 0px)), 1920px);
   --u: min(1px, calc(var(--vw) / 1450));
   --mono: "DM Mono", ui-monospace, monospace;
   /* ---------- Échelle typographique : 7 niveaux (valeurs de la maquette 1450 px, plancher lisible) ----------
@@ -1707,3 +1708,4 @@ img.fill { object-fit: fill; }
 @media (min-width: 761px) {
   .about .collage .abs.bleed-left { left: calc(var(--x) * var(--u)); width: calc(var(--w) * var(--u)); }
 }
+

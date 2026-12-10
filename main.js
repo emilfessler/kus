@@ -297,45 +297,94 @@ document.documentElement.classList.remove('kus-filling');
     });
   }
 
-  // Galerie : flèche qui suit le curseur. Moitié gauche de la photo = flèche vers la gauche
-  // (photo précédente), moitié droite = flèche vers la droite (photo suivante). Clic = défiler.
-  if (gallery && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const slidesG = gallery.querySelectorAll('.slide');
-    if (slidesG.length > 1) {
-      gallery.classList.add('has-cursor');
-      const cur = document.createElement('div');
-      cur.className = 'gallery-cursor';
-      cur.setAttribute('aria-hidden', 'true');
-      cur.innerHTML = '<img src="' + (window.KUS_BASE || '') + 'assets/arrow-next.svg" alt="" width="44" height="53">';
-      gallery.appendChild(cur);
-      let tx = 0, ty = 0, x = 0, y = 0, raf = 0, left = false;
-      const loop = () => {
-        x += (tx - x) * 0.22; y += (ty - y) * 0.22;
-        cur.style.translate = `${x}px ${y}px`;
-        raf = (Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2) ? requestAnimationFrame(loop) : 0;
+  // Galerie : clic sur la photo = agrandissement (80 % de l'écran), sur fond sable.
+  // On feuillette avec les flèches (boutons ou clavier), on ferme avec Échap, la croix ou un clic.
+  if (gallery) {
+    const gSlides = [...gallery.querySelectorAll('.slide')];
+    const many = gSlides.length > 1;
+    const A = (window.KUS_BASE || '') + 'assets/arrow-next.svg';
+    const zoom = document.createElement('div');
+    zoom.className = 'zoom';
+    zoom.hidden = true;
+    zoom.setAttribute('role', 'dialog');
+    zoom.setAttribute('aria-modal', 'true');
+    zoom.setAttribute('aria-label', gallery.getAttribute('aria-label') || '');
+    zoom.innerHTML =
+      '<img class="zoom-img" alt="">' +
+      '<button type="button" class="zoom-close" aria-label="Fermer"><span class="designer-close-x" aria-hidden="true"></span></button>' +
+      (many ? `<button type="button" class="zoom-arrow zoom-prev" aria-label="Photo précédente"><img src="${A}" alt="" width="44" height="53"></button>` +
+              `<button type="button" class="zoom-arrow zoom-next" aria-label="Photo suivante"><img src="${A}" alt="" width="44" height="53"></button>` : '');
+    document.body.appendChild(zoom);
+    const zImg = zoom.querySelector('.zoom-img');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const activeIdx = () => Math.max(0, gSlides.findIndex(s => s.classList.contains('is-active')));
+    const srcOf = s => s.currentSrc || s.src || (s.querySelector('img') || {}).src;
+    const setImg = i => { const s = gSlides[i]; zImg.src = srcOf(s); zImg.alt = s.alt || (s.querySelector('img') || {}).alt || ''; };
+    // la photo part du cadre de la galerie et s'agrandit jusqu'à sa place (transform seulement)
+    const fromGallery = () => {
+      const g = gallery.getBoundingClientRect(), z = zImg.getBoundingClientRect();
+      const k = Math.max(g.width / z.width, g.height / z.height) || 1;
+      return `translate(${g.left + g.width / 2 - (z.left + z.width / 2)}px, ${g.top + g.height / 2 - (z.top + z.height / 2)}px) scale(${Math.min(k, 1)})`;
+    };
+    let lastFocus = null;
+    const open = () => {
+      lastFocus = document.activeElement;
+      setImg(activeIdx());
+      zoom.hidden = false;
+      document.documentElement.classList.add('zoom-open');
+      const run = () => {
+        zoom.animate([{ backgroundColor: 'rgba(214, 207, 199, 0)' }, { backgroundColor: 'rgba(214, 207, 199, .96)' }],
+          { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both' });
+        zImg.animate(reduce.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: fromGallery() }, { transform: 'none' }],
+          { duration: reduce.matches ? 200 : 380, easing: 'cubic-bezier(.32, .72, 0, 1)' });
+        zoom.querySelectorAll('button').forEach(b => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 120, fill: 'backwards' }));
       };
-      const track = e => {
-        const r = gallery.getBoundingClientRect();
-        tx = e.clientX - r.left; ty = e.clientY - r.top;
-        const isLeft = tx < r.width / 2;
-        if (isLeft !== left) { left = isLeft; cur.classList.toggle('is-left', left); }
-        if (!raf) raf = requestAnimationFrame(loop);
-      };
-      gallery.addEventListener('pointerenter', e => {
-        const r = gallery.getBoundingClientRect();
-        x = tx = e.clientX - r.left; y = ty = e.clientY - r.top;
-        left = tx < r.width / 2;
-        cur.classList.toggle('is-left', left);
-        cur.style.translate = `${x}px ${y}px`;
-        cur.classList.add('is-visible');
+      (zImg.complete && zImg.naturalWidth ? Promise.resolve() : zImg.decode().catch(() => {})).then(run);
+      zoom.querySelector('.zoom-close').focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (zoom.hidden || zoom.classList.contains('is-closing')) return;
+      zoom.classList.add('is-closing');
+      const to = reduce.matches ? null : fromGallery();
+      const end = zImg.animate(to ? [{ transform: 'none' }, { transform: to, opacity: 0 }] : [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' });
+      zoom.animate([{ backgroundColor: 'rgba(214, 207, 199, .96)' }, { backgroundColor: 'rgba(214, 207, 199, 0)' }],
+        { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' });
+      zoom.querySelectorAll('button').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
+      end.finished.then(() => {
+        zoom.hidden = true;
+        zoom.classList.remove('is-closing');
+        zoom.getAnimations({ subtree: true }).forEach(a => a.cancel());
+        document.documentElement.classList.remove('zoom-open');
+        if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
       });
-      gallery.addEventListener('pointermove', track);
-      gallery.addEventListener('pointerleave', () => cur.classList.remove('is-visible'));
-      gallery.addEventListener('click', e => {
-        if (e.target.closest('.gallery-arrow')) return;
-        (left ? gallery.querySelector('.gallery-prev') : gallery.querySelector('.gallery-next')).click();
-      });
-    }
+    };
+    // feuilleter dans l'agrandissement : la galerie suit (vignettes, compteur)
+    const step = d => {
+      (d > 0 ? gallery.querySelector('.gallery-next') : gallery.querySelector('.gallery-prev')).click();
+      setImg(activeIdx());
+      if (!reduce.matches) zImg.animate([{ opacity: .4, transform: `translateX(${d * 3}%)` }, { opacity: 1, transform: 'none' }],
+        { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+    };
+    gallery.classList.add('is-zoomable');
+    gallery.addEventListener('click', e => { if (!e.target.closest('.gallery-arrow')) open(); });
+    gallery.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === gallery) { e.preventDefault(); open(); } });
+    zoom.addEventListener('click', e => {
+      const arrow = e.target.closest('.zoom-arrow');
+      if (arrow) step(arrow.classList.contains('zoom-next') ? 1 : -1);
+      else close();
+    });
+    zoom.addEventListener('keydown', e => {
+      if (e.key === 'Escape') close();
+      else if (many && e.key === 'ArrowRight') step(1);
+      else if (many && e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'Tab') {               // le focus reste dans l'agrandissement
+        const f = [...zoom.querySelectorAll('button')];
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    });
   }
 
   // Stock (champ CMS) : affiché dans la fiche, et plafond de la quantité

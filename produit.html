@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=126">
-<link rel="stylesheet" href="produit.css?v=60">
+<link rel="stylesheet" href="styles.css?v=128">
+<link rel="stylesheet" href="produit.css?v=62">
 <link rel="stylesheet" href="designer.css?v=6">
 <script>
   document.documentElement.classList.add('js');
@@ -72,15 +72,15 @@
     </ol>
   </nav>
 
-  <div class="abs product-bg" data-reveal="fade" style="--x:163;--y:62;--w:550;--h:759"></div>
+  <div class="abs product-bg" data-reveal="fade" style="--x:163;--y:62;--w:550;--h:550"></div>
 
   <!-- Vignettes : une par photo, à gauche de la photo principale (remplies par produit.js) -->
-  <div class="abs gallery-thumbs" data-reveal="fade" data-d="150" style="--x:49;--y:62;--w:94;--h:759" role="group" aria-label="Choisir une photo"></div>
+  <div class="abs gallery-thumbs" data-reveal="fade" data-d="150" style="--x:49;--y:62;--w:94;--h:550" role="group" aria-label="Choisir une photo"></div>
 
   <!-- Galerie = tout le rectangle blanc (jusqu'au bord gauche de l'écran).
        Vue 1 : chaise détourée, cadrage Figma, centrée. Vues suivantes : photos plein cadre.
        Pour ajouter une photo : une <img class="slide slide-photo" …> de plus, le compteur suit tout seul. -->
-  <div class="abs gallery crop" data-reveal="fade" data-d="150" style="--x:163;--y:62;--w:550;--h:759" aria-roledescription="carrousel" aria-label="Photos du produit">
+  <div class="abs gallery crop" data-reveal="fade" data-d="150" style="--x:163;--y:62;--w:550;--h:550" aria-roledescription="carrousel" aria-label="Photos du produit">
     <div class="slide slide-cutout is-active">
       <img src="assets/image6.webp" alt="Chaise de bureau Egon Eiermann SE40, vue de profil" style="width:156.73%;height:103.47%;left:-30.91%;top:-3.47%">
     </div>
@@ -278,6 +278,6 @@
 <script src="catalogue-ui.js?v=13"></script>
 <script src="designers.js?v=2"></script>
 <script src="produit.js?v=17"></script>
-<script src="main.js?v=120"></script>
+<script src="main.js?v=121"></script>
 </body>
 </html>
