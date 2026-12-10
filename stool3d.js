@@ -45,7 +45,8 @@ if (holder) {
     scene.add(key);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envReady = new RGBELoader().loadAsync(HDRI).then(tex => {
+    // éclairage studio : téléchargé seulement à l'approche de la section, comme le tabouret
+    const envReady = near(holder).then(() => new RGBELoader().loadAsync(HDRI)).then(tex => {
       scene.environment = pmrem.fromEquirectangular(tex).texture;
       tex.dispose();
     }).catch(() => {});

@@ -30,6 +30,16 @@ const MODELS = [
 // Éclairage studio réel (HDRI « Studio Small 08 », Poly Haven, CC0)
 const HDRI = KUS_A + 'assets/3d/hdri/studio_small_08_1k.hdr';
 
+// La 3D démarre une fois l'intro jouée : le logo et le « KUS » s'affichent d'abord, sans attendre
+// le gros calcul de la scène (la photo du fauteuil tient la place, puis la 3D apparaît en fondu)
+if (holder) await new Promise(res => {
+  const root = document.documentElement;
+  if (root.classList.contains('logo-landed')) return res();
+  const mo = new MutationObserver(() => { if (root.classList.contains('logo-landed')) { mo.disconnect(); res(); } });
+  mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(res, 6000);
+});
+
 if (holder) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
@@ -419,7 +429,9 @@ if (holder) {
       addNode(first, true);
       envReady.then(() => { holder.classList.add('has-3d'); start(); });
       // les autres objets entrent en orbite au fur et à mesure de leur chargement
-      MODELS.slice(1).forEach(m => load(m).then(w => { normalize(w); addNode(w, false); }).catch(() => {}));
+      // (une fois le premier affiché et le navigateur au repos, pour ne pas ralentir la page)
+      const later = cb => setTimeout(() => (window.requestIdleCallback || setTimeout)(cb, { timeout: 3000 }), 1500);
+      later(() => MODELS.slice(1).forEach(m => load(m).then(w => { normalize(w); addNode(w, false); }).catch(() => {})));
     }).catch(() => {
       canvas.remove();                           // erreur : on garde la photo
     });

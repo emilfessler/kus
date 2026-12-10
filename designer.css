@@ -88,3 +88,10 @@
 @media (prefers-reduced-motion: reduce) {
   .designer-grid a:hover .designer-thumb img { scale: 1; }
 }
+
+/* Contraste suffisant (4,5:1 sur le sable) pour les dates */
+.designer-dates { opacity: .82; }
+
+/* La liste est remplie par designer.js : la page garde au moins un écran de haut,
+   pour que le pied de page ne saute pas vers le bas à l'arrivée des designers */
+.page-category main { min-height: 100vh; min-height: 100svh; }

@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KUS — Mobilier design vintage restauré</title>
+<meta name="description" content="KUS vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=129">
+<!-- police chargée sans bloquer l'affichage -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css?v=131">
 <script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('kus-intro'))document.documentElement.classList.add('no-intro')}catch(e){}</script>
 <script type="importmap">
   { "imports": {
@@ -438,11 +442,26 @@
 </footer>
 
 <script src="catalogue.js?v=2"></script>
-<script src="catalogue-ui.js?v=13"></script>
-<script src="main.js?v=121"></script>
-<script type="module" src="chair3d.js?v=46"></script>
-<script type="module" src="stool3d.js?v=8"></script>
-<script type="module" src="cats3d.js?v=30"></script>
+<script src="catalogue-ui.js?v=15"></script>
+<script src="main.js?v=122"></script>
+<!-- 3D (three.js) : chargée une fois l'intro jouée, pour que le logo et le « KUS » s'affichent sans l'attendre
+     (la photo du fauteuil tient la place, puis la 3D apparaît en fondu) -->
+<script>
+(() => {
+  const files = ['chair3d.js?v=47', 'stool3d.js?v=9', 'cats3d.js?v=31'];
+  let done = false;
+  const load = () => {
+    if (done) return; done = true;
+    files.forEach(f => { const s = document.createElement('script'); s.type = 'module'; s.src = (window.KUS_BASE || '') + f; document.body.appendChild(s); });
+  };
+  const root = document.documentElement;
+  const later = () => (window.requestIdleCallback || setTimeout)(load, { timeout: 1500 });
+  if (root.classList.contains('logo-landed')) return later();
+  const mo = new MutationObserver(() => { if (root.classList.contains('logo-landed')) { mo.disconnect(); later(); } });
+  mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { mo.disconnect(); load(); }, 7000);
+})();
+</script>
 
 </body>
 </html>

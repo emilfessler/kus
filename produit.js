@@ -85,7 +85,7 @@
     // vignettes à gauche de la photo (une par photo ; aucune s'il n'y a qu'une photo)
     const thumbs = $('.gallery-thumbs');
     if (thumbs) thumbs.innerHTML = p.imgs.length < 2 ? '' : p.imgs.map((src, i) =>
-      `<button type="button" class="thumb${i ? '' : ' is-active'}" data-i="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${src}" alt="" loading="lazy" decoding="async"></button>`).join('');
+      `<button type="button" class="thumb${i ? '' : ' is-active'}" data-i="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${K.sm(p, i)}" alt="" loading="lazy" decoding="async"></button>`).join('');
   }
 
   // ---------- description : le texte complet de la fiche (défile dans son cadre s'il est long) ----------
@@ -107,7 +107,7 @@
       ['Année', p.year], ['Designer', p.designer], ['Matière', p.material], ['Dimension', K.dims ? K.dims(p.dims) : p.dims],
       ['Couleur', dots, true]
     ].filter(r => r[1]);
-    const div = '<img class="divider" src="' + K.A + 'assets/divider.svg" alt="" width="665" height="1">';
+    const div = '<img class="divider" src="' + K.A + 'assets/divider.svg" alt="" aria-hidden="true" width="665" height="1">';
     specs.innerHTML = rows.map(([k, v, raw]) =>
       `<div class="spec" data-reveal="up"><dt>${k}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join(div);
   }

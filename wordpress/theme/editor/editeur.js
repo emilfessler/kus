@@ -142,7 +142,7 @@
   function specsEdit() {
     const dl = $('.specs');
     if (!dl) return;
-    const div = () => h('img', { class: 'divider', src: K.A + 'assets/divider.svg', alt: '', width: 665, height: 1 });
+    const div = () => h('img', { class: 'divider', src: K.A + 'assets/divider.svg', alt: '', 'aria-hidden': 'true', width: 665, height: 1 });
     const row = (label, dd) => h('div', { class: 'spec is-in' }, [h('dt', { text: label }), dd]);
     const text = (key, ph) => editable(h('dd'), S[key] == null ? '' : String(S[key]), v => { S[key] = v.trim(); }, { placeholder: ph });
     const list = (id, values) => h('datalist', { id }, [...new Set(values.filter(Boolean))].sort().map(v => h('option', { value: v })));

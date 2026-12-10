@@ -252,8 +252,11 @@ document.documentElement.classList.remove('kus-filling');
     } else requestAnimationFrame(startReveals);
   } else {
     scrollTo(0, 0);
-    const go = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(runIntro);
-    document.readyState === 'complete' ? go() : addEventListener('load', go);
+    // l'intro part dès que la police est prête (1,2 s au plus), sans attendre les photos ni la 3D
+    let started = false;
+    const go = () => { if (!started) { started = true; runIntro(); } };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+    setTimeout(go, 1200);
     setTimeout(() => { if (!root.classList.contains('is-ready')) { loader.remove(); root.classList.add('logo-landed'); startReveals(); } }, 6000);
   }
 
@@ -611,7 +614,12 @@ document.documentElement.classList.remove('kus-filling');
         { transform: `translate(${tx}px, ${ty}px) scale(${k})`, clipPath: clip(s.w / k, s.h / k) },
         { transform: 'none', clipPath: clip(to.width, to.height) }
       ], { duration: 1000, easing: 'cubic-bezier(.5, 0, .15, 1)', fill: 'forwards' })   // départ franc, longue arrivée douce
-        .finished.then(() => { gal.style.visibility = ''; img.remove(); });
+        // la grande photo de la galerie doit être prête avant de remplacer la version de la carte
+        .finished.then(() => {
+          const ph = gal.querySelector('.slide.is-active');
+          return ph && ph.decode ? ph.decode().catch(() => {}) : null;
+        })
+        .then(() => { gal.style.visibility = ''; img.remove(); });
     }
   }
 
@@ -918,7 +926,13 @@ document.documentElement.classList.remove('kus-filling');
     mask.classList.add('cat-list-mask');
     mask.setAttribute('aria-hidden', 'true');
     mask.querySelectorAll('[data-reveal], [data-stagger]').forEach(el => { el.removeAttribute('data-reveal'); el.removeAttribute('data-stagger'); });
-    mask.querySelectorAll('a').forEach(a => { a.removeAttribute('href'); a.removeAttribute('data-cat'); a.setAttribute('tabindex', '-1'); a.style.removeProperty('--d'); });
+    // copie purement visuelle : de simples <span> (pas de faux liens sans adresse)
+    mask.querySelectorAll('a').forEach(a => {
+      const s = document.createElement('span');
+      s.className = a.className; s.style.cssText = a.style.cssText; s.style.removeProperty('--d');
+      s.innerHTML = a.innerHTML;
+      a.replaceWith(s);
+    });
     mask.removeAttribute('data-stagger');
     cats.appendChild(mask);
     // chaque lettre masquée suit exactement son titre (le titre survolé glisse vers le centre)
@@ -1312,7 +1326,8 @@ document.documentElement.classList.remove('kus-filling');
   // paragraphes ligne par ligne
   document.querySelectorAll('[data-reveal="lines"]').forEach(p => {
     const text = p.textContent.replace(/\s+/g, ' ').trim();
-    p.setAttribute('aria-label', text);
+    // texte entier pour les lecteurs d'écran (les lignes découpées leur sont masquées)
+    const sr = () => { const s = document.createElement('span'); s.className = 'sr-only'; s.textContent = text; p.appendChild(s); };
     const build = () => {
       p.textContent = '';
       const words = text.split(' ').map((w, i) => {
@@ -1336,6 +1351,7 @@ document.documentElement.classList.remove('kus-filling');
         inner.textContent = l.words.map(s => s.textContent).join('').replace(/^ /, '');
         line.appendChild(inner); p.appendChild(line);
       });
+      sr();
     };
     const ready = document.fonts ? document.fonts.ready : Promise.resolve();
     ready.then(build);

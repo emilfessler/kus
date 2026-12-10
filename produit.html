@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Egon Eiermann SE40 — KUS</title>
+<meta name="description" content="KUS vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=129">
-<link rel="stylesheet" href="produit.css?v=62">
-<link rel="stylesheet" href="designer.css?v=6">
+<!-- police chargée sans bloquer l'affichage -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css?v=131">
+<link rel="stylesheet" href="produit.css?v=63">
+<link rel="stylesheet" href="designer.css?v=7">
 <script>
   document.documentElement.classList.add('js');
   try { if (sessionStorage.getItem('kus-page-transition')) document.documentElement.classList.add('pt-in'); } catch (e) {}
@@ -115,13 +119,13 @@
 
   <dl class="abs specs" data-stagger="90" style="--x:800;--y:520;--w:554">
     <div class="spec" data-reveal="up"><dt>Année</dt><dd>1960</dd></div>
-    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <img class="divider" src="assets/divider.svg" alt="" aria-hidden="true" width="665" height="1">
     <div class="spec" data-reveal="up"><dt>Designer</dt><dd>Egon Eiermann</dd></div>
-    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <img class="divider" src="assets/divider.svg" alt="" aria-hidden="true" width="665" height="1">
     <div class="spec" data-reveal="up"><dt>Matière</dt><dd>Steel, Leather &amp; Mirror</dd></div>
-    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <img class="divider" src="assets/divider.svg" alt="" aria-hidden="true" width="665" height="1">
     <div class="spec" data-reveal="up"><dt>Dimension</dt><dd>50cm x 16cm x 17cm</dd></div>
-    <img class="divider" src="assets/divider.svg" alt="" width="665" height="1">
+    <img class="divider" src="assets/divider.svg" alt="" aria-hidden="true" width="665" height="1">
     <div class="spec" data-reveal="up"><dt>Couleur</dt><dd><img class="swatches" src="assets/swatches.svg" alt="Blanc cassé, brun" width="286.052" height="20"></dd></div>
   </dl>
 
@@ -275,9 +279,9 @@
 </footer>
 
 <script src="catalogue.js?v=2"></script>
-<script src="catalogue-ui.js?v=13"></script>
+<script src="catalogue-ui.js?v=15"></script>
 <script src="designers.js?v=2"></script>
-<script src="produit.js?v=17"></script>
-<script src="main.js?v=121"></script>
+<script src="produit.js?v=18"></script>
+<script src="main.js?v=122"></script>
 </body>
 </html>

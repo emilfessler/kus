@@ -1721,3 +1721,10 @@ img.fill { object-fit: fill; }
     scroll-padding-left: calc(var(--bleed-full) + 67 * var(--u));
   }
 }
+
+/* ---------- Accessibilité (Lighthouse) ---------- */
+/* texte réservé aux lecteurs d'écran */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* liens du pied de page : 24 px de haut au moins (souris comme tactile), sans se chevaucher */
+.footer-nav a { display: inline-block; padding-block: 3.5px; }
+@media (pointer: coarse) { .footer-nav a { padding-block: 3.5px; margin-block: 0; } }

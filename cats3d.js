@@ -74,7 +74,8 @@ if (holder && getComputedStyle(holder).display !== 'none') {   // masqué sur mo
     key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.shadow.radius = 5;
     scene.add(key);
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envReady = new RGBELoader().loadAsync(HDRI).then(tex => {
+    // éclairage studio et textures : téléchargés seulement à l'approche de la section
+    const envReady = near(cats).then(() => new RGBELoader().loadAsync(HDRI)).then(tex => {
       scene.environment = pmrem.fromEquirectangular(tex).texture;
       tex.dispose();
     }).catch(() => scene.add(new THREE.HemisphereLight(0xfff7ee, 0x6b6257, 1.6)));
@@ -91,8 +92,11 @@ if (holder && getComputedStyle(holder).display !== 'none') {   // masqué sur mo
     // ---------- chargement ----------
     // Jeu d'échecs (FBX) : matériaux physiques (bois clair verni, bois noir laqué)
     const texLoader = new THREE.TextureLoader();
-    const woodMap = texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; });
-    const woodRelief = texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg');
+    const woodMap = new THREE.Texture(), woodRelief = new THREE.Texture();
+    woodMap.colorSpace = THREE.SRGBColorSpace;
+    near(cats).then(() => texLoader.load(KUS_A + 'assets/3d/chess/Wood_Diffuse.jpg', t => {
+      [woodMap, woodRelief].forEach(w => { w.image = t.image; w.needsUpdate = true; });
+    }));
     [woodMap, woodRelief].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); });
     const toStandard = root => root.traverse(o => {
       if (!o.isMesh) return;

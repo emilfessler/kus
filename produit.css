@@ -918,3 +918,6 @@ button.designer-avatar img { transition: scale .5s var(--ease-ui), filter .5s va
   .zoom-prev { left: 24px; }
   .zoom-next { right: 24px; }
 }
+
+/* Contraste suffisant (4,5:1 sur le sable) pour les rubriques du fil d'Ariane */
+.breadcrumb a { opacity: .82; }

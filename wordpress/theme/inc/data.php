@@ -76,12 +76,14 @@ function kus_product_item(WC_Product $p, bool $edit = false): array {
 
 	$img_ids = array_values(array_filter(array_merge([(int) $p->get_image_id()], array_map('intval', $p->get_gallery_image_ids()))));
 	$imgs = [];
+	$sm = [];   // versions légères (cartes, vignettes)
 	$kept = [];
 	$w = $h = null;
 	foreach ($img_ids as $aid) {
 		$src = wp_get_attachment_image_src($aid, 'large');
 		if (!$src) continue;
 		$imgs[] = $src[0];
+		$sm[] = wp_get_attachment_image_url($aid, 'medium_large') ?: $src[0];
 		$kept[] = $aid;
 		if ($w === null) { $w = (int) $src[1]; $h = (int) $src[2]; }
 	}
@@ -109,6 +111,7 @@ function kus_product_item(WC_Product $p, bool $edit = false): array {
 		'cut'      => (bool) get_post_meta($id, '_kus_cut', true),
 		'desc'     => kus_plain($p->get_description()),
 		'imgs'     => $imgs,
+		'sm'       => $sm,
 		'w'        => $w,
 		'h'        => $h,
 	];

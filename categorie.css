@@ -206,3 +206,7 @@
 .cat-empty a { color: var(--green); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .cat-empty a:hover { text-decoration-color: transparent; }
 @media (max-width: 760px) { .cat-empty { margin: 32px 0 64px; } }
+
+/* Grille remplie par le script : la page garde au moins un écran de haut,
+   pour que le pied de page ne saute pas vers le bas à l'arrivée des pièces */
+.page-category main { min-height: 100vh; min-height: 100svh; }

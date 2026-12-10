@@ -12,6 +12,7 @@ refs = set(re.findall(r'assets/[A-Za-z0-9_./\-]+\.[a-z0-9]+', text))
 refs |= set(norm(p) for p in glob.glob('assets/3d/textures/wool_boucle/*_web.jpg'))   # nom construit dans cats3d.js
 refs |= set(norm(p) for p in glob.glob('assets/3d/chess/*'))                          # textures lues par le FBX
 refs |= set(norm(p) for p in glob.glob('assets/p/*.webp')) | set(norm(p) for p in glob.glob('assets/d/*.webp'))                            # photos du catalogue
+refs |= set(norm(p) for p in glob.glob('assets/p/s/*.webp'))                         # versions légères (cartes, vignettes)
 missing, total = [], 0
 for f in code: shutil.copy2(f, os.path.join(dst, f))
 for r in sorted(refs):

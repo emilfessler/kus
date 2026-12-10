@@ -31,6 +31,10 @@
   const link = Object.assign({ home: 'index.html', cat: 'categorie.html', designer: 'designer.html', product: 'produit.html' }, window.KUS_LINKS);
   const A = window.KUS_BASE || '';
   const url = p => p.url || link.product + '?p=' + encodeURIComponent(p.id);
+  // Photo légère (640 px) pour les cartes et les vignettes : assets/p/s/ en statique, taille « medium_large » sous WordPress
+  const sm = (p, i = 0) => (p.sm && p.sm[i]) || String(p.imgs[i] || '').replace(/(^|\/)assets\/p\/(?!s\/)/, '$1assets/p/s/');
+  // la carte affiche la photo légère, et la grande seulement sur les écrans où la carte dépasse ~320 px
+  const cardImg = (p, alt, lazy) => `<img ${lazy === false ? '' : 'loading="lazy" '}decoding="async" src="${sm(p)}" srcset="${sm(p)} 640w, ${p.imgs[0]} 1400w" sizes="(max-width: 760px) 50vw, 320px" alt="${alt}">`;
 
   // Carte produit (même gabarit que la maquette) : pièce détourée centrée sur un aplat de couleur,
   // ou photo plein cadre dont la hauteur suit les proportions (bornées) de l'image.
@@ -42,7 +46,7 @@
       const ch = CUT_H[i % 4];
       media = `<div class="card-media" style="--bg:${BGS[i % 4]};--ch:${ch}">
           <div class="card-img fit" style="--w:310;--h:${Math.round(ch * 0.8)}">
-            <img ${opt.lazy === false ? '' : 'loading="lazy" '}decoding="async" src="${img}" alt="${esc(p.name)}">
+            ${cardImg(p, esc(p.name), opt.lazy)}
           </div>
         </div>`;
     } else {
@@ -50,7 +54,7 @@
       // photo non détourée : pas d'aplat de couleur (réservé aux pièces détourées)
       media = `<div class="card-media is-photo" style="--ch:${ch}">
           <div class="card-img" style="--w:378;--h:${ch}">
-            <img ${opt.lazy === false ? '' : 'loading="lazy" '}decoding="async" src="${img}" alt="${esc(p.name)}">
+            ${cardImg(p, esc(p.name), opt.lazy)}
           </div>
         </div>`;
     }
@@ -180,7 +184,7 @@
     return all ? all.map(v => fmt(val(v))).join(' x ') : String(text).trim();
   };
 
-  window.KUS = { ALL, CATS, COLORS, esc, price, url, card, link, A, dims, title,
+  window.KUS = { ALL, CATS, COLORS, esc, price, url, card, link, A, dims, title, sm,
     byId: id => ALL.find(p => p.id === id),
     available: ALL.filter(p => p.avail),
     archived: ALL.filter(p => !p.avail) };
@@ -207,6 +211,6 @@
       </a>
     </li>`;
     // sous WordPress, la SE40 est une fiche produit comme les autres (pas de carte figée)
-    news.innerHTML = (window.KUS_WP ? '' : ref) + items.map((p, i) => card(p, i + 1, { lazy: i > 4 ? undefined : false })).join('');
+    news.innerHTML = (window.KUS_WP ? '' : ref) + items.map((p, i) => card(p, i + 1)).join('');
   }
 })();
