@@ -298,6 +298,58 @@ document.documentElement.classList.remove('kus-filling');
       if (e.key === 'ArrowRight') show(index + 1);
       if (e.key === 'ArrowLeft') show(index - 1);
     });
+
+    // Au doigt : la photo suit le doigt ; lâchée assez loin (ou d'un geste vif), la suivante arrive
+    // du côté d'où vient le doigt, sinon elle revient. Le défilement vertical de la page reste libre.
+    if (slides.length > 1) {
+      let drag = null, swiped = false;
+      gallery.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' || drag || e.target.closest('button')) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false, el: slides[index] };
+      });
+      gallery.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.on) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+          drag.on = true;
+          gallery.setPointerCapture(e.pointerId);
+          drag.el.style.transition = 'none';
+        }
+        drag.dx = dx;
+        drag.el.style.translate = `${dx}px 0`;
+      });
+      const end = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { dx, on, t, el } = drag;
+        drag = null;
+        if (!on) return;
+        swiped = true;
+        setTimeout(() => { swiped = false; }, 0);
+        const w = gallery.clientWidth || innerWidth;
+        const fast = Math.abs(dx) / (performance.now() - t) > 0.11;
+        el.style.transition = '';
+        if (e.type !== 'pointercancel' && (Math.abs(dx) > w * 0.2 || (fast && Math.abs(dx) > 30))) {
+          const d = dx < 0 ? 1 : -1;
+          const inc = slides[(index + d + slides.length) % slides.length];
+          inc.style.transition = 'none';
+          inc.style.translate = `${d * 40}% 0`;
+          inc.getBoundingClientRect();                  // position de départ prise en compte avant l'animation
+          inc.style.transition = '';
+          show(index + d);
+          inc.style.translate = '';
+          el.style.translate = `${-d * 40}% 0`;
+          setTimeout(() => { el.style.translate = ''; }, 460);
+        } else {
+          el.style.translate = '';
+        }
+      };
+      gallery.addEventListener('pointerup', end);
+      gallery.addEventListener('pointercancel', end);
+      // le « clic » qui termine un glissement n'ouvre pas l'agrandissement
+      gallery.addEventListener('click', e => { if (swiped) e.stopImmediatePropagation(); }, true);
+    }
   }
 
   // Galerie : clic sur la photo = agrandissement (80 % de l'écran), sur fond sable.

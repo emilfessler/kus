@@ -21,7 +21,7 @@
 .is-cut .product-bg, .is-cut .gallery { background: #fff; }
 
 /* ---------- Galerie ---------- */
-.gallery { z-index: 1; outline: none; }
+.gallery { z-index: 1; outline: none; touch-action: pan-y pinch-zoom; }   /* glisser horizontal géré en JS */
 .gallery .slide {
   opacity: 0;
   translate: 6% 0;
