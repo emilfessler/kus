@@ -13,6 +13,8 @@ refs |= set(norm(p) for p in glob.glob('assets/3d/textures/wool_boucle/*_web.jpg
 refs |= set(norm(p) for p in glob.glob('assets/3d/chess/*'))                          # textures lues par le FBX
 refs |= set(norm(p) for p in glob.glob('assets/p/*.webp')) | set(norm(p) for p in glob.glob('assets/d/*.webp'))                            # photos du catalogue
 refs |= set(norm(p) for p in glob.glob('assets/p/s/*.webp'))                         # versions légères (cartes, vignettes)
+refs |= set(norm(p) for p in glob.glob('assets/fonts/*.woff2'))                      # DM Mono (lue par assets/dm-mono.css)
+refs |= set(norm(p) for p in glob.glob('assets/vendor/three/**/*.js', recursive=True))  # three.js (importmap)
 missing, total = [], 0
 for f in code: shutil.copy2(f, os.path.join(dst, f))
 for r in sorted(refs):

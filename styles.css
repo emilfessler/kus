@@ -1359,6 +1359,8 @@ img.fill { object-fit: fill; }
   font-size: var(--fs-caption);
 }
 .footer-social { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
+/* liens légaux (ajoutés par WordPress une fois les pages publiées) */
+.footer-legal { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0; padding: 0; }
 .footer-icon {
   display: block;
   width: 22px; height: 22px;
@@ -1376,7 +1378,8 @@ img.fill { object-fit: fill; }
   .contact-form { grid-template-columns: 1fr; gap: 24px; }
   .btn-green { width: 100%; }
   .footer-inner { grid-template-columns: 1fr; gap: 32px; padding: 56px 16px 40px; }
-  .footer-bottom { padding: 20px 16px 28px; }
+  .footer-bottom { padding: 20px 16px 28px; flex-wrap: wrap; gap: 14px 24px; }
+  .footer-legal { order: 3; width: 100%; }
 }
 
 /* =====================================================================

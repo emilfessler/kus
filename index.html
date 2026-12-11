@@ -6,17 +6,15 @@
 <title>KUS — Mobilier design vintage restauré</title>
 <meta name="description" content="KUS vous propose du mobilier de qualité des années 1920 à 1980 uniquement d’origine, des pièces classiques du design mais également des raretés, restaurées dans le respect du designer et valorisées par l’ajout de matériaux nobles.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- police chargée sans bloquer l'affichage -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap"></noscript>
-<link rel="stylesheet" href="styles.css?v=133">
+<!-- police DM Mono hébergée sur le site (aucune requête vers Google) -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/aFTU7PB1QTsUX8KYthqQBK6PYK0.woff2" crossorigin>
+<link rel="stylesheet" href="assets/dm-mono.css?v=1">
+<link rel="stylesheet" href="styles.css?v=134">
 <script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('kus-intro'))document.documentElement.classList.add('no-intro')}catch(e){}</script>
 <script type="importmap">
   { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      "three": "./assets/vendor/three/build/three.module.js",
+      "three/addons/": "./assets/vendor/three/examples/jsm/"
   } }
 </script>
 </head>

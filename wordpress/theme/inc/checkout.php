@@ -6,6 +6,16 @@
  */
 defined('ABSPATH') || exit;
 
+/**
+ * Mode « Bientôt disponible » de WooCommerce : seuls le panier et le paiement restent en attente,
+ * le reste du site (accueil, catégories, fiches produit) est visible par tous.
+ * Passer la boutique « En ligne » (WooCommerce > Réglages > Visibilité du site) ouvre aussi le paiement.
+ */
+add_filter('woocommerce_coming_soon_exclude', function ($excluded) {
+	if ($excluded) return true;
+	return !(function_exists('is_cart') && (is_cart() || is_checkout()));
+});
+
 add_action('wp_loaded', function () {
 	if (empty($_POST['kus_items']) || !is_array($_POST['kus_items']) || !function_exists('WC') || !WC()->cart) return;
 

@@ -46,11 +46,13 @@ function kus_transform(string $html, array $route = []): string {
 
 	// Fichiers du site (CSS, JS, images, 3D) -> dossier du thème
 	$html = preg_replace_callback(
-		'~\b(src|href|data-src)="(?!https?:|//|#|mailto:|tel:|data:|/)([^"]+?\.(?:css|js|svg|webp|png|jpe?g|gif|ico|glb|hdr|fbx)(?:\?[^"]*)?)"~i',
+		'~\b(src|href|data-src)="(?!https?:|//|#|mailto:|tel:|data:|/)([^"]+?\.(?:css|js|svg|webp|png|jpe?g|gif|ico|glb|hdr|fbx|woff2)(?:\?[^"]*)?)"~i',
 		fn($m) => $m[1] . '="' . $base . $m[2] . '"',
 		$html
 	);
 	$html = preg_replace('~url\((["\']?)assets/~', 'url($1' . $base . 'assets/', $html);
+	// importmap : three.js hébergé dans le thème
+	$html = str_replace('"./assets/vendor/', '"' . $base . 'assets/vendor/', $html);
 
 	// Liens entre pages
 	$html = preg_replace_callback('~href="(index|categorie|designer|produit)\.html([?#][^"]*)?"~', function ($m) use ($L) {
@@ -65,6 +67,14 @@ function kus_transform(string $html, array $route = []): string {
 	}, $html);
 	$html = str_replace('<a href="#">Blog</a>', '<a href="' . esc_attr($L['blog']) . '">Blog</a>', $html);
 
+	// Pied de page : liens vers les pages légales publiées
+	$legal = kus_legal_links();
+	if ($legal) {
+		$items = '';
+		foreach ($legal as [$url, $label]) $items .= '<li><a href="' . esc_url($url) . '">' . esc_html($label) . '</a></li>';
+		$html = str_replace('<p>© kus.design</p>', '<p>© kus.design</p>' . "\n" . '<ul class="footer-legal">' . $items . '</ul>', $html);
+	}
+
 	// Réglages + en-tête WordPress (barre d'administration, SEO…) avant </head> ; pied avant </body>
 	ob_start();
 	wp_head();
@@ -76,6 +86,20 @@ function kus_transform(string $html, array $route = []): string {
 	$html = str_replace('</head>', kus_config_script($route) . $head . "</head>", $html);
 	$html = str_replace('</body>', $foot . "</body>", $html);
 	return $html;
+}
+
+/** Pages légales publiées (mentions légales, confidentialité, CGV), dans cet ordre. */
+function kus_legal_links(): array {
+	$out = [];
+	$ids = [
+		'Mentions légales' => ($p = get_page_by_path('mentions-legales')) ? $p->ID : 0,
+		'Confidentialité'  => (int) get_option('wp_page_for_privacy_policy'),
+		'CGV'              => function_exists('wc_terms_and_conditions_page_id') ? (int) wc_terms_and_conditions_page_id() : 0,
+	];
+	foreach ($ids as $label => $id) {
+		if ($id && get_post_status($id) === 'publish') $out[] = [get_permalink($id), $label];
+	}
+	return $out;
 }
 
 function kus_read(string $file): string {
