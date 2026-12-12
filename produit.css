@@ -559,6 +559,9 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
    au survol, la rubrique s'affirme et un filet se trace de gauche à droite. */
 .breadcrumb ol { display: flex; align-items: center; gap: calc(14 * var(--u)); margin: 0; padding: 0; list-style: none; min-width: 0; }
 .breadcrumb li { display: flex; align-items: center; gap: calc(14 * var(--u)); min-width: 0; }
+/* seul le nom de la pièce (dernier élément) se raccourcit ; les rubriques gardent leur largeur */
+.breadcrumb li:not(:last-child) { flex: none; }
+@media (max-width: 760px) { .breadcrumb ol, .breadcrumb li { gap: 8px; } }
 .breadcrumb li img { flex: none; width: max(5px, calc(7 * var(--u))); height: max(5px, calc(7 * var(--u))); opacity: .45; }
 .breadcrumb a {
   position: relative;

@@ -474,6 +474,16 @@ if (holder) {
       const px = right.endsWith('%') ? v / 100 * width : v;
       return Math.max(0, Math.min(1, 1 - px / (width || 1)));
     };
+    // Mobile : le « KUS » vertical se dévoile de haut en bas (clip-path sur l'image elle-même)
+    const revealDown = (el, height) => {
+      const cp = getComputedStyle(el).clipPath;
+      if (!cp || !cp.startsWith('inset(')) return 1;
+      const parts = cp.slice(6, cp.indexOf(')')).trim().split(/\s+/);
+      const bottom = parts.length >= 3 ? parts[2] : parts[0];
+      const v = parseFloat(bottom) || 0;
+      const px = bottom.endsWith('%') ? v / 100 * height : v;
+      return Math.max(0, Math.min(1, 1 - px / (height || 1)));
+    };
     const maskCanvas = document.createElement('canvas');
     const maskTex = new THREE.CanvasTexture(maskCanvas);
     const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -483,12 +493,13 @@ if (holder) {
         uMask: { value: maskTex },
         uHasMask: { value: 0 },
         uReveal: { value: 1 },                     // part du logo déjà dévoilée (0 → 1, de gauche à droite)
+        uRevealY: { value: 1 },                    // idem de haut en bas (« KUS » vertical, mobile)
         uCanvas: { value: new THREE.Vector4() },   // position du canvas à l'écran (px)
         uWord: { value: new THREE.Vector4() }      // position du logo à l'écran (px)
       },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `
-        uniform sampler2D uFrame; uniform sampler2D uMask; uniform float uHasMask; uniform float uReveal;
+        uniform sampler2D uFrame; uniform sampler2D uMask; uniform float uHasMask; uniform float uReveal; uniform float uRevealY;
         uniform vec4 uCanvas; uniform vec4 uWord; varying vec2 vUv;
         void main() {
           vec4 f = texture2D(uFrame, vUv);
@@ -501,7 +512,7 @@ if (holder) {
           if (uHasMask > 0.5) {
             vec2 p = vec2(uCanvas.x + vUv.x * uCanvas.z, uCanvas.y + (1.0 - vUv.y) * uCanvas.w);
             vec2 w = (p - uWord.xy) / uWord.zw;
-            if (w.x >= 0.0 && w.x <= uReveal && w.y >= 0.0 && w.y <= 1.0) m = texture2D(uMask, vec2(w.x, 1.0 - w.y)).a;
+            if (w.x >= 0.0 && w.x <= uReveal && w.y >= 0.0 && w.y <= uRevealY) m = texture2D(uMask, vec2(w.x, 1.0 - w.y)).a;
           }
           vec3 col = gl_FragColor.rgb;
           float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -608,6 +619,7 @@ if (holder) {
         overlayMat.uniforms.uWord.value.set(wr.left, wr.top, wr.width, wr.height);
         if (liveMask) { liveMask(); overlayMat.uniforms.uReveal.value = 1; }
         else overlayMat.uniforms.uReveal.value = revealOf(wordBox, wr.width);
+        if (MOBILE_WORD) overlayMat.uniforms.uRevealY.value = revealDown(word, wr.height);
       }
       renderer.setRenderTarget(rt);
       renderer.setClearColor(0x000000, 0);
