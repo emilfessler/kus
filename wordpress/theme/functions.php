@@ -9,10 +9,10 @@
  */
 defined('ABSPATH') || exit;
 
-define('KUS_VERSION', '1.0.10');
+define('KUS_VERSION', '1.0.11');
 define('KUS_DIR', get_template_directory());
 define('KUS_URI', get_template_directory_uri());
 
-foreach (['setup', 'fields', 'data', 'render', 'checkout', 'import', 'editor', 'privacy'] as $kus_file) {
+foreach (['setup', 'fields', 'data', 'render', 'checkout', 'import', 'editor', 'privacy', 'emails'] as $kus_file) {
 	require KUS_DIR . '/inc/' . $kus_file . '.php';
 }
