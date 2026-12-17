@@ -513,11 +513,6 @@ document.documentElement.classList.remove('kus-filling');
     if (qty) qty.querySelectorAll('button').forEach(b => { b.disabled = true; });
   }
 
-  // Filtres (visuels pour l'instant : etat actif / inactif)
-  document.querySelectorAll('.filter').forEach(f => f.addEventListener('click', () => {
-    f.setAttribute('aria-pressed', f.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-  }));
-
   // ---------- Transition carte -> page produit ----------
   // Photo : un voile sable couvre la page, puis la fiche s'ouvre et fait glisser la photo depuis
   // la place de la carte jusqu'à la galerie, pendant que ses textes apparaissent.

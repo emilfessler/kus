@@ -146,15 +146,6 @@
   color: var(--ink);
 }
 .related-head h2 { white-space: nowrap; }
-.filters { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4em 1.1em; }
-.filter {
-  font-size: inherit;
-  color: var(--green);
-  cursor: pointer;
-  border-bottom: 1px solid transparent;
-}
-.filter:hover { border-color: currentColor; }
-.filter[aria-pressed="true"] { color: var(--terracotta); border-color: currentColor; }
 .related .track {
   margin-top: calc(45 * var(--u));
   padding-inline: calc(25 * var(--u));
@@ -525,11 +516,10 @@ button.designer-avatar:focus-visible { outline: 1px solid var(--green); outline-
      sur un petit écran, son texte (taille minimale 13 px) ne peut plus les recouvrir */
   /* maquette 32:2 : la description suit le titre (y 372) et s'arrête avant les caractéristiques (y 527) */
 
-  /* « Pourrait vous intéresser » : titre et filtres sur la largeur de l'en-tête ; les cartes
+  /* « Pourrait vous intéresser » : titre calé sur le bord de l'en-tête ; les cartes
      partent du même bord et défilent jusqu'au bord de l'écran */
   /* le bloc est déjà centré dans 1450 px max (--bleed = sa marge) : on n'ajoute que l'écart restant */
-  .related .related-head { padding-left: calc(var(--head-l) - var(--bleed)); padding-right: calc(var(--head-r) - var(--bleed)); justify-content: space-between; gap: 2em; }
-  .related .filters { justify-content: flex-end; text-align: right; }   /* calés sur le bord droit de l'en-tête */
+  .related .related-head { padding-left: calc(var(--head-l) - var(--bleed)); padding-right: calc(var(--head-r) - var(--bleed)); }
   .related .track { padding-left: var(--head-l); scroll-padding-left: var(--head-l); }
 }
 
