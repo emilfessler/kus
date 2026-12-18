@@ -147,7 +147,7 @@ function kus_rest_save(WP_REST_Request $r) {
 	$p->save();
 
 	$meta = ['type' => '_kus_type', 'year' => '_kus_year', 'movement' => '_kus_movement',
-		'material' => '_kus_material', 'dims' => '_kus_dims', 'isNew' => '_kus_new', 'cut' => '_kus_cut'];
+		'material' => '_kus_material', 'dims' => '_kus_dims', 'isNew' => '_kus_new'];
 	foreach ($meta as $k => $key) {
 		if (!$has($k)) continue;
 		$v = $d[$k];

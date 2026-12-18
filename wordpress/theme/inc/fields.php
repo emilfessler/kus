@@ -1,7 +1,7 @@
 <?php
 /**
  * Champs éditables par la cliente :
- * - produits : encadré « Fiche KUS » (type, année, mouvement, matière, dimensions, nouvelle entrée, photo détourée) ;
+ * - produits : encadré « Fiche KUS » (type, année, mouvement, matière, dimensions, nouvelle entrée) ;
  * - taxonomies « Designers » (dates, description, biographie, portrait, crédit, Wikipédia) et « Couleurs ».
  * Le reste (nom, description, prix, stock, photos, catégorie) : champs WooCommerce habituels.
  */
@@ -16,7 +16,6 @@ function kus_product_fields(): array {
 		'_kus_material' => ['Matière', 'text'],
 		'_kus_dims'     => ['Dimensions', 'textarea'],
 		'_kus_new'      => ['Nouvelle entrée (affichée sur l’accueil)', 'checkbox'],
-		'_kus_cut'      => ['Photo principale détourée (fond transparent)', 'checkbox'],
 	];
 }
 

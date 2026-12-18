@@ -43,7 +43,7 @@
     return { id: j.id, src: (sz.large || sz.full || {}).source_url || j.source_url };
   };
 
-  // Cases de la barre (Nouvelle entrée, Photo détourée) : modifiables aussi par l'éditeur
+  // Case de la barre (Nouvelle entrée) : modifiables aussi par l'éditeur
   const checks = {};
   const setFlag = (key, v) => { S[key] = v; if (checks[key]) checks[key].checked = v; };
 
@@ -80,7 +80,7 @@
   const S = {
     name: P.name, desc: P.desc, price: P.regular ? Number(P.regular) : (P.price || 0), stock: P.stockQty,
     cat: P.cat, type: P.type || '', year: P.year || '', designer: P.designer || '', movement: P.movement || '',
-    material: P.material || '', dims: P.dims || '', colors: [...P.colors], isNew: P.isNew, cut: P.cut,
+    material: P.material || '', dims: P.dims || '', colors: [...P.colors], isNew: P.isNew,
     images: P.imgIds.map((id, i) => ({ id, src: P.imgs[i] })), status: P.status
   };
 
@@ -324,7 +324,7 @@
         location.href = r.url;
       } catch (e) { say(e.message, true); save.disabled = false; }
     });
-    bar.append(status, check('isNew', 'Nouvelle entrée'), check('cut', 'Photo détourée'), cancel, save, msg);
+    bar.append(status, check('isNew', 'Nouvelle entrée'), cancel, save, msg);
   }
 
   editBtn.addEventListener('click', start);
