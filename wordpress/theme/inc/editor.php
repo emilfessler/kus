@@ -28,6 +28,7 @@ function kus_editor_assets(string $file): array {
 		'page'    => $file === 'produit.html' ? 'produit' : 'categorie',
 		'publish' => current_user_can('publish_products'),
 		'admin'   => admin_url('edit.php?post_type=product'),
+		'media'   => esc_url_raw(rest_url('wp/v2/media')),
 		'auto'    => isset($_GET['kus-edit']),
 	];
 	if ($file === 'produit.html') {
@@ -63,6 +64,16 @@ add_action('rest_api_init', function () {
 
 /** Nouvelle pièce (brouillon), dans la catégorie de la page d'où on vient. */
 function kus_rest_create(WP_REST_Request $r) {
+	$id = kus_new_piece((string) $r['cat']);
+	return ['id' => $id, 'url' => kus_edit_link($id)];
+}
+
+/** Fiche d'une pièce ouverte directement en édition sur le site. */
+function kus_edit_link(int $id): string {
+	return add_query_arg('kus-edit', '1', kus_product_link($id));
+}
+
+function kus_new_piece(string $cat_slug = ''): int {
 	$product = new WC_Product_Simple();
 	$product->set_name('Nouvelle pièce');
 	$product->set_status('draft');
@@ -70,11 +81,32 @@ function kus_rest_create(WP_REST_Request $r) {
 	$product->set_manage_stock(true);
 	$product->set_stock_quantity(1);
 	$product->set_stock_status('instock');
-	$cat = get_term_by('slug', sanitize_key((string) $r['cat']), 'product_cat');
+	$cat = get_term_by('slug', sanitize_key($cat_slug), 'product_cat');
 	if ($cat) $product->set_category_ids([$cat->term_id]);
-	$id = $product->save();
-	return ['id' => $id, 'url' => add_query_arg('kus-edit', '1', kus_product_link($id))];
+	return (int) $product->save();
 }
+
+/* ---------- Administration : on saisit et modifie les pièces sur la fiche elle-même ---------- */
+// « Produits › Ajouter » (et « + Créer › Produit ») : brouillon créé puis ouvert sur le site, en édition.
+// Le formulaire classique de WooCommerce reste accessible avec &classique=1.
+add_action('load-post-new.php', function () {
+	if (($_GET['post_type'] ?? '') !== 'product' || isset($_GET['classique'])) return;
+	if (!current_user_can('edit_products')) return;
+	wp_safe_redirect(kus_edit_link(kus_new_piece()));
+	exit;
+});
+
+// Liste des produits : « Modifier sur le site » en premier, et le titre y mène aussi
+add_filter('post_row_actions', function ($actions, $post) {
+	if ($post->post_type !== 'product' || !current_user_can('edit_post', $post->ID)) return $actions;
+	return ['kus_edit' => '<a href="' . esc_url(kus_edit_link($post->ID)) . '"><strong>Modifier sur le site</strong></a>'] + $actions;
+}, 10, 2);
+
+// Formulaire classique d'un produit : bouton pour revenir à l'édition sur la fiche
+add_action('edit_form_top', function ($post) {
+	if ($post->post_type !== 'product' || $post->post_status === 'auto-draft') return;
+	echo '<p><a class="button button-primary" href="' . esc_url(kus_edit_link($post->ID)) . '">Modifier sur le site</a></p>';
+});
 
 /** Enregistre les champs envoyés par l'éditeur (seuls ceux présents sont modifiés). */
 function kus_rest_save(WP_REST_Request $r) {

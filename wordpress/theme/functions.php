@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('KUS_VERSION', '1.0.12');
+define('KUS_VERSION', '1.0.14');
 define('KUS_DIR', get_template_directory());
 define('KUS_URI', get_template_directory_uri());
 

@@ -29,6 +29,20 @@
     return j;
   };
 
+  // Photo envoyée depuis l'ordinateur (glisser-déposer) -> médiathèque WordPress
+  const upload = async file => {
+    const name = file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '-');
+    const r = await fetch(E.media, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'X-WP-Nonce': E.nonce, 'Content-Type': file.type, 'Content-Disposition': 'attachment; filename="' + name + '"' },
+      body: file
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || ('Erreur ' + r.status));
+    const sz = (j.media_details && j.media_details.sizes) || {};
+    return { id: j.id, src: (sz.large || sz.full || {}).source_url || j.source_url };
+  };
+
   // Cases de la barre (Nouvelle entrée, Photo détourée) : modifiables aussi par l'éditeur
   const checks = {};
   const setFlag = (key, v) => { S[key] = v; if (checks[key]) checks[key].checked = v; };
@@ -85,6 +99,33 @@
     specsEdit();
     galleryEdit();
     toolbarEdit();
+    placeBuy();
+    addEventListener('resize', placeBuy);
+  }
+
+  // « Acheter » et la quantité sous les caractéristiques (plus longues pendant l'édition)
+  function placeBuy() {
+    const dl = $('.product .specs');
+    if (!dl) return;
+    const bottom = dl.offsetTop + dl.offsetHeight + 24;
+    ['.buy', '.qty'].forEach(s => {
+      const el = $('.product ' + s);
+      if (el && el.offsetParent === dl.offsetParent && el.offsetTop < bottom) el.style.top = bottom + 'px';
+    });
+    fitStage();
+  }
+
+  // la fiche s'allonge pour que vignettes et « Acheter » ne chevauchent pas la suite de la page
+  function fitStage() {
+    const st = $('.stage.product');
+    if (!st) return;
+    st.style.marginBottom = '';
+    const top = st.getBoundingClientRect().top, h = st.offsetHeight;
+    const low = Math.max(0, ...['.kus-photos:not([hidden])', '.product .buy'].map(s => {
+      const el = $(s);
+      return el ? el.getBoundingClientRect().bottom - top : 0;
+    }));
+    if (low + 32 > h) st.style.marginBottom = Math.ceil(low + 32 - h) + 'px';
   }
 
   // Champ texte « sur place » : le texte garde la typo du site, un filet signale qu'il est modifiable
@@ -193,14 +234,43 @@
       img.src = src;
       img.classList.add('is-active');
     };
+    // pièce sans photo : grande zone à la place de la galerie
+    const empty = h('button', { type: 'button', class: 'kus-gallery-empty', onclick: () => pick() }, [
+      h('span', { class: 'kus-gallery-plus', text: '+' }),
+      h('span', { text: 'Ajouter des photos' }),
+      h('small', { text: 'ou glisser les fichiers ici' })
+    ]);
+    g.append(empty);
+    // fichiers glissés depuis l'ordinateur, sur la galerie ou les vignettes
+    const dropFiles = async files => {
+      const imgs = [...files].filter(f => /^image\//.test(f.type));
+      if (!imgs.length) return;
+      for (const [n, f] of imgs.entries()) {
+        say('Envoi de la photo ' + (n + 1) + '/' + imgs.length + '…');
+        try { S.images.push(await upload(f)); render(); show(S.images[S.images.length - 1].src); }
+        catch (e) { say(e.message, true); return; }
+      }
+      say(imgs.length > 1 ? imgs.length + ' photos ajoutées.' : 'Photo ajoutée.');
+    };
+    [g, strip].forEach(zone => {
+      zone.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); g.classList.add('is-drop'); } });
+      zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) g.classList.remove('is-drop'); });
+      zone.addEventListener('drop', e => {
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault(); e.stopPropagation(); g.classList.remove('is-drop');
+        dropFiles(e.dataTransfer.files);
+      });
+    });
     const render = () => {
+      empty.hidden = S.images.length > 0;
+      strip.hidden = !S.images.length;
       strip.innerHTML = '';
       S.images.forEach((im, i) => {
         const move = d => { const j = i + d; if (j < 0 || j >= S.images.length) return; [S.images[i], S.images[j]] = [S.images[j], S.images[i]]; render(); };
         strip.append(h('div', { class: 'kus-photo' + (i === 0 ? ' is-main' : ''), role: 'listitem', draggable: 'true',
           ondragstart: e => { e.dataTransfer.setData('text/plain', String(i)); },
           ondragover: e => e.preventDefault(),
-          ondrop: e => { e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'); const [m] = S.images.splice(from, 1); S.images.splice(i, 0, m); render(); } }, [
+          ondrop: e => { if (e.dataTransfer.files.length) return; e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'); const [m] = S.images.splice(from, 1); S.images.splice(i, 0, m); render(); } }, [
           h('button', { type: 'button', class: 'kus-photo-view', 'aria-label': 'Voir la photo ' + (i + 1), onclick: () => show(im.src) }, h('img', { src: im.src, alt: '' })),
           h('div', { class: 'kus-photo-tools' }, [
             h('button', { type: 'button', 'aria-label': 'Avancer', text: '←', disabled: i === 0, onclick: () => move(-1) }),
@@ -210,6 +280,7 @@
         ]));
       });
       strip.append(h('button', { type: 'button', class: 'kus-photo-add', 'aria-label': 'Ajouter des photos', text: '+', onclick: pick }));
+      fitStage();
     };
     function pick() {
       if (!window.wp || !wp.media) { say('Médiathèque indisponible', true); return; }
