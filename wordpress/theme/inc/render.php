@@ -25,6 +25,7 @@ function kus_config_script(array $route): string {
 		'KUS_BASE'  => kus_site_url(),
 		'KUS_LINKS' => ['home' => $L['home'], 'cat' => $L['cat'], 'designer' => $L['designer'], 'product' => $L['product']],
 		'KUS_ROUTE' => (object) $route,
+		'KUS_FORM'  => esc_url_raw(rest_url('kus/v1/form')),
 		'KUS_WC'    => [
 			'action' => home_url('/'),
 			'done'   => function_exists('is_order_received_page') && is_order_received_page(),

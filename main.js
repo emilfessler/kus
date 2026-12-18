@@ -1634,14 +1634,25 @@ document.querySelectorAll('.nav-search').forEach(f => f.addEventListener('submit
    le formulaire y est envoyé (service de formulaires) ; sinon, simple confirmation à l'écran. */
 document.querySelectorAll('form.kus-form').forEach(form => {
   const done = form.querySelector('.form-done');
+  // champ piège invisible (rempli par les robots seulement)
+  const trap = document.createElement('input');
+  trap.type = 'text'; trap.name = 'site'; trap.tabIndex = -1; trap.autocomplete = 'off';
+  trap.setAttribute('aria-hidden', 'true');
+  trap.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+  form.appendChild(trap);
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!form.reportValidity()) return;
-    const url = form.dataset.endpoint;
+    const url = form.dataset.endpoint || window.KUS_FORM;
     const btn = form.querySelector('[type="submit"]');
     if (btn) btn.disabled = true;
     try {
-      if (url) await fetch(url, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (url) {
+        const data = new FormData(form);
+        data.append('type', form.classList.contains('contact-form') ? 'contact' : 'newsletter');
+        const res = await fetch(url, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(res.status);
+      }
       form.reset();
       if (done) done.hidden = false;
     } catch (err) {
